@@ -9,10 +9,23 @@
 <link rel="canonical" href="https://aydogankaragoz.github.io/kayak-haritasi/salda/">
 <meta property="og:type" content="website"><meta property="og:title" content="Salda Kar Kalınlığı ve 3D Pist Haritası – Liftler, Pistler, Oteller">
 <meta property="og:description" content="Salda Kayak Merkezi 3D pist haritası: 1 lift, 1.808–1.916 m. Güncel kar kalınlığı ve 5 günlük hava tahmini, pist ve lift isimleri, oteller ve ulaşım. Gerçek arazi üzerinde döndürülebilir harita."><meta property="og:url" content="https://aydogankaragoz.github.io/kayak-haritasi/salda/"><meta property="og:locale" content="tr_TR">
-<meta name="theme-color" content="#123c8c">
+<meta name="theme-color" content="#123c8c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d2350" media="(prefers-color-scheme: dark)">
+<script>
+// light/dark: follows the system until the visitor picks one; the choice is kept in this browser
+{const d=document.documentElement,k='tema';let t=null;try{t=localStorage.getItem(k)}catch(e){}
+if(t)d.dataset.theme=t;
+const dark=()=>d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const MOON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>',
+SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.type='button';b.id='theme';
+const paint=()=>{const on=dark();b.innerHTML=on?SUN:MOON;b.setAttribute('aria-label',on?'Açık temaya geç':'Koyu temaya geç');b.title=b.getAttribute('aria-label')};
+b.onclick=()=>{const t=dark()?'light':'dark';d.dataset.theme=t;try{localStorage.setItem(k,t)}catch(e){}paint();dispatchEvent(new Event('temachange'))};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{paint();dispatchEvent(new Event('temachange'))});
+paint();(document.getElementById('panel')||document.querySelector('header.top')||document.body).appendChild(b)})}
+</script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="../assets/style.css?v=e673346f">
+<link rel="stylesheet" href="../assets/style.css?v=411fbc27">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SkiResort", "name": "Salda Kayak Merkezi", "url": "https://aydogankaragoz.github.io/kayak-haritasi/salda/", "address": {"@type": "PostalAddress", "addressRegion": "Burdur", "addressCountry": "TR"}, "geo": {"@type": "GeoCoordinates", "latitude": 37.467, "longitude": 29.6702}}</script>
 </head>
 <body class="viewer">
@@ -78,7 +91,7 @@
 <script id="cfg" type="application/json">{"slug": "salda", "lat": 37.467, "lon": 29.6702, "name": "Salda"}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script defer src="../assets/viewer.js?v=510884d4"></script>
+<script defer src="../assets/viewer.js?v=62a10732"></script>
 <script>if(location.protocol==='file:')for(const a of document.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!/^[a-z]+:|^#/.test(h)&&/\/$|^\.\.?$/.test(h.split('#')[0]))a.setAttribute('href',h.replace(/^([^#]*?)\/?(#|$)/,'$1/index.html$2'))}</script>
 </body>
 </html>

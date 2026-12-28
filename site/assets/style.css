@@ -26,17 +26,8 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 /* ---------- home ---------- */
 .home .top{background:var(--deep);color:#fff;padding-bottom:8px}
 .home .top p{max-width:52ch;margin-top:10px;font-size:18px;color:#dbe6f7}
-.home .map{background:var(--deep);padding-top:8px}
-.home .map svg{display:block;width:100%;max-width:1240px;margin:0 auto;height:auto}
 .home .land{fill:var(--land);stroke:#9fb4d6;stroke-width:1}
-.home .map circle.pin{fill:var(--acc);fill-opacity:.88;stroke:#fff;stroke-width:1.5;cursor:pointer;transition:fill-opacity .15s,stroke-width .15s}
-.home .map circle.hit{fill:transparent;stroke:none;cursor:pointer}
-.home .map a:hover circle.pin,.home .map a:focus-visible circle.pin{fill-opacity:1;stroke-width:3}
-.home .map a:focus-visible{outline:none}
-.home .map a:focus-visible circle.pin{stroke:#ffd23f;stroke-width:4}
-.home .lbl{font:700 15px "Barlow Condensed",sans-serif;fill:#0f1a2a;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
 @media(max-width:720px){.home .lbl{font-size:28px;stroke-width:6px}}
-.home .cap{color:#c8d6ee;font-size:14px;text-align:center;margin-top:8px}
 .reslist{max-width:1240px;margin:0 auto;box-sizing:content-box}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 @media(max-width:560px){.tools{grid-template-columns:minmax(0,1fr)}}
@@ -189,7 +180,7 @@ aside .foot{color:var(--mute);font-size:13px;margin-top:16px}
 #trhud button{background:var(--acc);color:#fff;border:0}
 #trhud a{font-size:14px;font-weight:600;color:var(--acc-ink);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;background:#0f1a2a;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-@media(prefers-reduced-motion:reduce){aside,summary::after,.home .map circle.pin{transition:none}}
+@media(prefers-reduced-motion:reduce){aside,summary::after{transition:none}}
 @media (max-width:720px){#trhud{top:8px;left:8px;right:68px;transform:none;padding:6px 6px 6px 10px}#trhud p span{display:none}}
 .home .btn.fly{margin-top:6px}
 /* location suggestions (home) */
@@ -216,3 +207,11 @@ aside .foot{color:var(--mute);font-size:13px;margin-top:16px}
 #mehud button{position:absolute;top:4px;right:4px;width:36px;min-height:36px;padding:0;background:none;border:0;font-size:20px;color:var(--mute)}
 @media(min-width:721px){#mehud{left:calc(50% + 188px)}}
 @media(max-width:720px){#mehud{left:12px;right:12px;transform:none;max-width:none;bottom:calc(46% + 12px)}aside.min~#mehud{bottom:calc(22% + 12px)}}
+/* theme switch */
+#theme{position:absolute;top:10px;right:10px;z-index:4;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+header.top{position:relative}
+header.top #theme{top:14px;right:16px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff}
+#theme:hover{border-color:var(--acc)}
+#panel .crumb{padding-right:52px}
+/* black runs stay visible on the dark theme */
+.key .ps.advanced,.stack i[style*="#151a22"]{box-shadow:inset 0 0 0 1.5px light-dark(transparent,#9aa6b8)}

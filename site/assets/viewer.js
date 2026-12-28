@@ -599,9 +599,9 @@ async function build(terrain, feats) {
   // Pulling the camera back past FAR fades through clouds into a relief map of
   // Turkey (1 unit = 1 km) with every resort as a pin. Diving into a pin comes
   // back down into this resort, or opens that resort's page.
-  const FADE0 = SPAN * 2.2, FAR = SPAN * 3.2, EXT = 14;
+  const FADE0 = SPAN * 2.2, FAR = SPAN * 3.2, EXT = 8, SLAB = 22;
   controls.maxDistance = FAR;
-  const TR = { mode: 'resort', scene: null, cam: null, ctl: null, tw: null, pins: [], marks: [], ring: null, busy: false };
+  const TR = { mode: 'resort', shadow: null, scene: null, cam: null, ctl: null, tw: null, pins: [], marks: [], ring: null, busy: false };
   const trLabels = document.createElement('div'); trLabels.id = 'trlabels'; trLabels.style.display = 'none'; document.body.appendChild(trLabels);
   const hud = document.createElement('div'); hud.id = 'trhud'; hud.hidden = true;
   hud.innerHTML = `<p><b>Türkiye'deki kayak merkezleri</b><span>Bir merkeze tıklayın · rakam son MGM kar ölçümü</span></p><a href="${location.protocol === 'file:' ? '../index.html' : '../'}">Ana sayfa</a><button type="button">${esc(cfg.name || 'Merkez')} haritasına dön</button>`;
@@ -618,55 +618,89 @@ async function build(terrain, feats) {
   const CITIES = [['İstanbul', 41.01, 28.98], ['Ankara', 39.93, 32.86], ['İzmir', 38.42, 27.14], ['Antalya', 36.89, 30.71], ['Konya', 37.87, 32.48],
     ['Trabzon', 41.0, 39.72], ['Samsun', 41.29, 36.33], ['Diyarbakır', 37.91, 40.24], ['Van', 38.5, 43.38], ['Adana', 37.0, 35.32], ['Sivas', 39.75, 37.02]];
 
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  function themeTurkey() {
+    if (!TR.scene) return;
+    // the background is drawn as given, fog is mixed in linear light
+    const c = new THREE.Color(isDark() ? 0x16213a : 0xe6edf4);
+    TR.scene.background = c; TR.scene.fog.color.copy(c).convertSRGBToLinear();
+    TR.shadow.material.opacity = isDark() ? .75 : .42;
+  }
+  addEventListener('temachange', themeTurkey);
+
   function buildTurkey() {
     DEM = window.TR_DEM;
-    const bin = atob(DEM.h); DEM.g = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) DEM.g[i] = bin.charCodeAt(i);
+    const bin = atob(DEM.h), raw = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
     const Cc = DEM.cols, Rr = DEM.rows, Wk = (DEM.lon1 - DEM.lon0) * DEM.kx, Dk = (DEM.lat1 - DEM.lat0) * DEM.ky;
+    // soften the 1 km grid so ridges read as relief rather than spikes; sea stays sea
+    DEM.g = new Uint8Array(raw.length);
+    for (let y = 0; y < Rr; y++) for (let x = 0; x < Cc; x++) {
+      const i = y * Cc + x; if (!raw[i]) continue;
+      let sum = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= Rr || xx >= Cc) continue;
+        const w = dx || dy ? 1 : 2; sum += raw[yy * Cc + xx] * w; n += w;
+      }
+      DEM.g[i] = Math.max(1, Math.round(sum / n));
+    }
     const s3 = new THREE.Scene();
-    s3.fog = new THREE.Fog(0xcfe2f4, 2200, 5200);
+    s3.fog = new THREE.Fog(0xe6edf4, 2600, 6200);
     const cam = new THREE.PerspectiveCamera(42, camera.aspect, 1, 12000);
     const ctl = new THREE.OrbitControls(cam, renderer.domElement);
     Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 30, maxDistance: 2800, screenSpacePanning: false });
 
-    // relief texture: Turkey in colour, neighbours faded, white border
+    // Turkey's outline in texture pixels and in scene units
     const TWt = Cc * 3, THt = Rr * 3;
-    const mk = () => { const c = document.createElement('canvas'); c.width = TWt; c.height = THt; return c; };
-    const cvA = mk(), cvB = mk(), a = cvA.getContext('2d'), b = cvB.getContext('2d');
-    const iv = b.createImageData(TWt, THt), idm = a.createImageData(TWt, THt);
-    const STOPS = [[0, [116, 156, 98]], [500, [150, 168, 104]], [1100, [186, 172, 118]], [1700, [160, 132, 98]], [2600, [138, 116, 98]]];
+    const tpx = (lo, la) => [(lo - DEM.lon0) / (DEM.lon1 - DEM.lon0) * TWt, (DEM.lat1 - la) / (DEM.lat1 - DEM.lat0) * THt];
+    const outline = (ctx, f) => { ctx.beginPath(); for (const r of DEM.rings) r.forEach(([lo, la], i) => { const [X, Yy] = f(lo, la); i ? ctx.lineTo(X, Yy) : ctx.moveTo(X, Yy); }); ctx.closePath(); };
+    const mk = (w = TWt, h = THt) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+    // relief colours: sage lowlands, wheat plateau, warm stone, snow on the high ground
+    const cv = mk(), a = cv.getContext('2d'), iv = a.createImageData(TWt, THt);
+    const STOPS = [[0, [151, 178, 128]], [450, [184, 196, 146]], [1000, [214, 204, 160]], [1600, [196, 174, 140]], [2300, [170, 154, 140]]];
     for (let y = 0; y < THt; y++) for (let x = 0; x < TWt; x++) {
       const h = demAt(x / (TWt - 1) * (Cc - 1), y / (THt - 1) * (Rr - 1)), o = (y * TWt + x) * 4;
       let c;
-      if (h <= 1) c = [86, 128, 159];
-      else {
+      {
         let i = 1; while (i < STOPS.length - 1 && STOPS[i][0] < h) i++;
         const [h0, c0] = STOPS[i - 1], [h1, c1] = STOPS[i], k = Math.max(0, Math.min(1, (h - h0) / (h1 - h0)));
         c = c0.map((v, j) => v + (c1[j] - v) * k);
-        const sn = Math.max(0, Math.min(1, (h - 1500) / 900));
-        c = c.map(v => v + (248 - v) * sn);
+        const sn = Math.max(0, Math.min(1, (h - 2100) / 700));
+        c = c.map(v => v + (250 - v) * sn);
       }
       iv.data.set([c[0], c[1], c[2], 255], o);
-      idm.data.set(h <= 1 ? [86, 128, 159, 255] : [c[0] * .4 + 128, c[1] * .4 + 134, c[2] * .4 + 140, 255], o);
     }
-    a.putImageData(idm, 0, 0); b.putImageData(iv, 0, 0);
-    const ring = r => { a.beginPath(); r.forEach(([lo, la], i) => { const X = (lo - DEM.lon0) / (DEM.lon1 - DEM.lon0) * TWt, Yy = (DEM.lat1 - la) / (DEM.lat1 - DEM.lat0) * THt; i ? a.lineTo(X, Yy) : a.moveTo(X, Yy); }); a.closePath(); };
-    a.save(); a.beginPath();
-    for (const r of DEM.rings) r.forEach(([lo, la], i) => { const X = (lo - DEM.lon0) / (DEM.lon1 - DEM.lon0) * TWt, Yy = (DEM.lat1 - la) / (DEM.lat1 - DEM.lat0) * THt; i ? a.lineTo(X, Yy) : a.moveTo(X, Yy); });
-    a.clip(); a.drawImage(cvB, 0, 0); a.restore();
-    a.strokeStyle = 'rgba(255,255,255,.9)'; a.lineWidth = 2.5; a.lineJoin = 'round';
-    for (const r of DEM.rings) { ring(r); a.stroke(); }
-    const tx = new THREE.CanvasTexture(cvA); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    a.putImageData(iv, 0, 0);
+    // keep only Turkey: everything outside the outline becomes transparent and is cut away
+    a.globalCompositeOperation = 'destination-in'; a.fillStyle = '#000'; outline(a, tpx); a.fill();
+    a.globalCompositeOperation = 'source-over';
+    a.strokeStyle = 'rgba(255,255,255,.55)'; a.lineWidth = 2; a.lineJoin = 'round'; outline(a, tpx); a.stroke();
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     const geo = new THREE.PlaneGeometry(Wk, Dk, Cc - 1, Rr - 1); geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
-    for (let k = 0; k < Cc * Rr; k++) pos.setY(k, DEM.g[k] * DEM.step / 1000 * EXT);
+    for (let k = 0; k < Cc * Rr; k++) pos.setY(k, .6 + DEM.g[k] * DEM.step / 1000 * EXT);
     geo.computeVertexNormals();
-    s3.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, roughness: 1 })));
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x56809f).convertSRGBToLinear(), roughness: 1 }));
-    sea.position.y = -.4; s3.add(sea);
-    s3.add(new THREE.HemisphereLight(0xe4eeff, 0x6f6a60, .75));
-    const sunT = new THREE.DirectionalLight(0xfff4e6, 1.9); sunT.position.set(-900, 700, -500); s3.add(sunT);
+    s3.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, roughness: .95, alphaTest: .5 })));
+
+    // the land as a cut slab: Turkey's outline extruded downwards, like a museum relief model
+    const shapes = DEM.rings.map(r => new THREE.Shape(r.map(([lo, la]) => new THREE.Vector2(...trXZ(la, lo)))));
+    const slab = new THREE.ExtrudeGeometry(shapes, { depth: SLAB, bevelEnabled: false, curveSegments: 1 });
+    slab.rotateX(Math.PI / 2);                                // shape (x, z) at y = 0, extruded down to -SLAB
+    const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xc9b79c).convertSRGBToLinear(), roughness: 1 });
+    s3.add(new THREE.Mesh(slab, side));
+    // soft shadow under the slab
+    const SW = 512, SH = Math.round(SW * Dk / Wk), sc = mk(SW, SH), sx = sc.getContext('2d'), pad = 1.12;
+    sx.filter = 'blur(10px)'; sx.fillStyle = '#000';
+    outline(sx, (lo, la) => { const [X, Z] = trXZ(la, lo); return [SW / 2 + X / (Wk * pad) * SW, SH / 2 + Z / (Dk * pad) * SH]; }); sx.fill();
+    const stx = new THREE.CanvasTexture(sc);
+    TR.shadow = new THREE.Mesh(new THREE.PlaneGeometry(Wk * pad, Dk * pad).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: stx, transparent: true, depthWrite: false, opacity: .42, color: 0x0a1424 }));
+    TR.shadow.position.set(18, -SLAB - 70, 30); s3.add(TR.shadow);
+
+    s3.add(new THREE.HemisphereLight(0xeef3ff, 0x7a7266, .8));
+    const sunT = new THREE.DirectionalLight(0xfff2e2, 1.7); sunT.position.set(-900, 520, -650); s3.add(sunT);
+    const fill = new THREE.DirectionalLight(0xbcd0ff, .35); fill.position.set(800, 300, 700); s3.add(fill);
 
     // resort pins
     const cBlue0 = new THREE.Color(0xa9d6ff), cBlue1 = new THREE.Color(0x1c47c4);
@@ -695,6 +729,7 @@ async function build(terrain, feats) {
       const [x, z] = trXZ(la, lo); TR.marks.push({ el, x, z, top: trH(la, lo) / 1000 * EXT + 2 });
     }
     Object.assign(TR, { scene: s3, cam, ctl });
+    themeTurkey();
     resize();
   }
 
@@ -713,8 +748,11 @@ async function build(terrain, feats) {
   }
   const overview = () => {
     const narrow = camera.aspect < 1;
-    // the info panel is hidden in this view, so Turkey sits in the middle of the screen
-    return [new THREE.Vector3(narrow ? 120 : 60, 0, narrow ? 80 : 60), narrow ? 2300 : 1400, .78, 0];
+    // the info panel is hidden in this view, so Turkey sits in the middle of the screen;
+    // far enough back that its whole width (~1,700 km) fits, looking more steeply down on phones
+    const half = Math.atan(Math.tan(21 * Math.PI / 180) * camera.aspect), r = Math.max(1250, (narrow ? 660 : 900) / Math.tan(half));
+    TR.ctl.maxDistance = Math.max(2800, r * 1.15); TR.scene.fog.near = r + 1200; TR.scene.fog.far = r + 4500;
+    return [new THREE.Vector3(60, 0, narrow ? 30 : 60), r, narrow ? .6 : .78, 0];
   };
   async function enterTurkey(fromAbove) {
     if (TR.mode !== 'resort' || TR.busy) return;

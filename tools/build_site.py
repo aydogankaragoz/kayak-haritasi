@@ -101,6 +101,21 @@ def nf(x, d=0):
     return s
 
 
+THEME = r"""<script>
+// light/dark: follows the system until the visitor picks one; the choice is kept in this browser
+{const d=document.documentElement,k='tema';let t=null;try{t=localStorage.getItem(k)}catch(e){}
+if(t)d.dataset.theme=t;
+const dark=()=>d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const MOON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>',
+SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.type='button';b.id='theme';
+const paint=()=>{const on=dark();b.innerHTML=on?SUN:MOON;b.setAttribute('aria-label',on?'Açık temaya geç':'Koyu temaya geç');b.title=b.getAttribute('aria-label')};
+b.onclick=()=>{const t=dark()?'light':'dark';d.dataset.theme=t;try{localStorage.setItem(k,t)}catch(e){}paint();dispatchEvent(new Event('temachange'))};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{paint();dispatchEvent(new Event('temachange'))});
+paint();(document.getElementById('panel')||document.querySelector('header.top')||document.body).appendChild(b)})}
+</script>"""
+
+
 def head(title, desc, canonical, extra=""):
     return f"""<!DOCTYPE html>
 <html lang="tr">
@@ -113,7 +128,8 @@ def head(title, desc, canonical, extra=""):
 <link rel="canonical" href="{E(canonical)}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(title)}">
 <meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:locale" content="tr_TR">
-<meta name="theme-color" content="#123c8c">
+<meta name="theme-color" content="#123c8c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d2350" media="(prefers-color-scheme: dark)">
+{THEME}
 <link rel="icon" href="{'../' if canonical.rstrip('/') != SITE_URL else ''}assets/favicon.svg" type="image/svg+xml">
 {FONTS}
 {extra}"""
@@ -300,36 +316,8 @@ def turkey_path():
     return rings
 
 
-LON0, LAT1, K = 25.4, 42.35, 52.0
-COS = math.cos(math.radians(39))
-
-
-def P(lat, lon):
-    return ((lon - LON0) * K * COS, (LAT1 - lat) * K)
-
-
 def home(all_r):
-    rings = turkey_path()
-    d = " ".join("M" + " L".join(f"{P(la, lo)[0]:.1f},{P(la, lo)[1]:.1f}" for lo, la in ring) + "Z" for ring in rings)
-    W, H = (45.0 - LON0) * K * COS, (LAT1 - 35.7) * K
     live = [r for r in all_r if r["slug"] in SUM]
-    pins, labels, placed = [], [], []
-    for r in sorted(live, key=lambda r: -SUM[r["slug"]]["km"]):
-        s = SUM[r["slug"]]
-        x, y = P(*r["c"])
-        rad = 4 + math.sqrt(s["km"]) * 1.5
-        cm = (SNOW_BY.get(r["slug"]) or {}).get("cm")
-        tip = f'{r["full"]} · {r["il"]}' + (f" · {cm} cm kar" if cm is not None else "")
-        # the invisible larger circle gives small pins a finger-sized tap area
-        pins.append(f'<a href="{r["slug"]}/" aria-label="{E(tip)}"><circle class="hit" cx="{x:.1f}" cy="{y:.1f}" r="{rad + 12:.1f}"/>'
-                    f'<circle class="pin" cx="{x:.1f}" cy="{y:.1f}" r="{rad:.1f}"><title>{E(tip)}</title></circle></a>')
-        if s["km"] >= 4 and not any(abs(px - x) < 70 and abs(py - y) < 16 for px, py in placed):
-            placed.append((x, y))
-            right = x > W - 120
-            anchor = ' text-anchor="end"' if right else ''
-            labels.append(f'<text x="{x - rad - 4 if right else x + rad + 4:.1f}" y="{y + 5:.1f}"{anchor}>{E(r["name"])}</text>')
-    svg = (f'<svg viewBox="-10 -10 {W + 20:.0f} {H + 20:.0f}" role="group" aria-label="Türkiye kayak merkezleri haritası">'
-           f'<path class="land" d="{d}"/>{"".join(pins)}<g class="lbl">{"".join(labels)}</g></svg>')
 
     mx = max(SUM[r["slug"]]["km"] for r in live) or 1
     regions = sorted({r["bolge"] for r in live})
@@ -369,7 +357,6 @@ def home(all_r):
 </header>
 <main>
 <section id="near" class="band near" hidden aria-live="polite" aria-label="Konumunuza göre öneriler"></section>
-<section class="band map" aria-label="Harita">{svg}<p class="cap">Daire büyüklüğü haritalanmış pist uzunluğunu gösterir.</p></section>
 <section class="band reslist">
   <div class="tools">
     <input id="q" type="search" placeholder="Merkez, il veya bölge ara" aria-label="Merkez ara" autocomplete="off">
