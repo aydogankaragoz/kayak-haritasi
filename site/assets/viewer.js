@@ -116,6 +116,14 @@ async function build(terrain, feats, treeGrid) {
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.minDistance = 200; controls.maxDistance = SPAN * 2.6;
   controls.autoRotateSpeed = 0.35;
+  // Google Maps-style: drag pans, right-drag or Ctrl/Shift+drag rotates and tilts;
+  // on touch one finger pans, two fingers pinch-zoom and turn/tilt
+  const mapLike = c => {
+    c.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+    c.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    c.screenSpacePanning = false; c.panSpeed = 1; c.rotateSpeed = .6;
+  };
+  mapLike(controls);
 
   // ---------- terrain texture ----------
   const TEX = innerWidth < 720 ? 1280 : 1792;
@@ -617,7 +625,7 @@ async function build(terrain, feats, treeGrid) {
   let hoverEv = null, down = null;
   renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
   renderer.domElement.addEventListener('pointerleave', () => { hoverEv = null; tip.style.display = 'none'; });
-  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; tip.style.display = 'none'; hoverEv = null; });
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     if (TR.mode === 'tr') { trPick(e); return; }
@@ -680,7 +688,8 @@ async function build(terrain, feats, treeGrid) {
     s3.fog = new THREE.Fog(0xe6edf4, 2600, 6200);
     const cam = new THREE.PerspectiveCamera(42, camera.aspect, 1, 12000);
     const ctl = new THREE.OrbitControls(cam, renderer.domElement);
-    Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 30, maxDistance: 2800, screenSpacePanning: false });
+    Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 30, maxDistance: 2800 });
+    mapLike(ctl);
 
     // Turkey's outline in texture pixels and in scene units
     const TWt = Cc * 3, THt = Rr * 3;
@@ -869,7 +878,7 @@ async function build(terrain, feats, treeGrid) {
   function turkeyFrame(now_) {
     if (TR.tw) stepTween(now_);
     else {
-      TR.ctl.update();
+      TR.ctl.update(); keepOnMap();
       // zooming all the way in near a pin dives into it
       if (TR.cam.position.distanceTo(TR.ctl.target) < 34) {
         const t = TR.ctl.target, near = TR.pins.reduce((b, p) => Math.hypot(p.x - t.x, p.z - t.z) < Math.hypot(b.x - t.x, b.z - t.z) ? p : b, TR.pins[0]);
@@ -949,6 +958,58 @@ async function build(terrain, feats, treeGrid) {
       trees.mesh.setMatrixAt(i, m4.compose(v, q, sc));
     }
     trees.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- map navigation ----------
+  // Zooming goes towards the point under the cursor (wheel, double-click), the +/− buttons
+  // zoom on the middle of the view, and the compass turns the map back to north.
+  const navNow = () => TR.mode === 'tr' ? { cam: TR.cam, ctl: TR.ctl } : { cam: camera, ctl: controls };
+  const flat = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  function groundAt(cx_, cy) {
+    const r = renderer.domElement.getBoundingClientRect(), { cam } = navNow();
+    ndc.set((cx_ - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    if (TR.mode === 'tr') return ray.ray.intersectPlane(flat, new THREE.Vector3());
+    return ray.intersectObject(ground)[0]?.point || null;
+  }
+  function zoomAt(f, P, ms = 0) {
+    const { cam, ctl } = navNow();
+    if (TR.mode !== 'tr' && (ride || !controls.enabled)) return;
+    const d = cam.position.distanceTo(ctl.target), d1 = Math.max(ctl.minDistance, Math.min(ctl.maxDistance, d * f));
+    f = d1 / d; P = P || ctl.target.clone();
+    const pos = P.clone().add(cam.position.clone().sub(P).multiplyScalar(f));
+    const tgt = P.clone().add(ctl.target.clone().sub(P).multiplyScalar(f));
+    if (TR.mode !== 'tr') { const dy = Y(hAt(tgt.x, tgt.z)) - tgt.y; tgt.y += dy; pos.y += dy; }   // keep the pivot on the ground
+    if (ms && TR.mode !== 'tr') { flyTo(pos, tgt, ms); return; }
+    if (TR.mode === 'tr') TR.tw = null; else tween = null;
+    cam.position.copy(pos); ctl.target.copy(tgt); ctl.update();
+  }
+  renderer.domElement.addEventListener('wheel', e => {
+    e.preventDefault(); e.stopImmediatePropagation();      // replaces OrbitControls' zoom-to-centre
+    if (TR.tw?.dive) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
+    zoomAt(Math.exp(Math.max(-300, Math.min(300, dy)) * .0018), groundAt(e.clientX, e.clientY));
+  }, { capture: true, passive: false });
+  renderer.domElement.addEventListener('dblclick', e => { const P = groundAt(e.clientX, e.clientY); if (P) zoomAt(e.shiftKey ? 2 : .45, P, 450); });
+  $('zin').addEventListener('click', () => zoomAt(.55, null, 350));
+  $('zout').addEventListener('click', () => zoomAt(1.8, null, 350));
+  $('compass').addEventListener('click', () => {
+    const { cam, ctl } = navNow(), sp = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));
+    if (TR.mode === 'tr') { TR.tw = orbitTween(ctl.target.clone(), sp.radius, sp.phi, 0, 700); return; }
+    stopRide(); sp.theta = 0; flyTo(ctl.target.clone().add(new THREE.Vector3().setFromSpherical(sp)), ctl.target.clone(), 700);
+  });
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input,select,textarea') || e.metaKey || e.ctrlKey) return;
+    if (e.key === '+' || e.key === '=') zoomAt(.6, null, 250);
+    else if (e.key === '-' || e.key === '_') zoomAt(1.65, null, 250);
+  });
+  controls.listenToKeyEvents?.(window);                    // arrow keys pan
+  // keep the view over the map, so it can't be dragged off into empty sky
+  function keepOnMap() {
+    const { cam, ctl } = navNow(), t = ctl.target;
+    const [hx, hz] = TR.mode === 'tr' ? [900, 420] : [W / 2, D / 2];
+    const nx = Math.max(-hx, Math.min(hx, t.x)), nz = Math.max(-hz, Math.min(hz, t.z));
+    if (nx !== t.x || nz !== t.z) { cam.position.x += nx - t.x; cam.position.z += nz - t.z; t.x = nx; t.z = nz; }
   }
 
   // ---------- my location ----------
@@ -1051,7 +1112,7 @@ async function build(terrain, feats, treeGrid) {
       if (k >= 1) stopRide();
     } else {
       controls.autoRotate = st.spin && !tween;
-      controls.update();
+      controls.update(); if (!tween) keepOnMap();
       // pulling back: clouds thicken, then the Turkey view takes over
       if (!TR.busy) {
         const d = camera.position.distanceTo(controls.target);

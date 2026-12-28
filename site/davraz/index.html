@@ -25,7 +25,7 @@ paint();(document.getElementById('panel')||document.querySelector('header.top')|
 </script>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="../assets/style.css?v=411fbc27">
+<link rel="stylesheet" href="../assets/style.css?v=662aaf1b">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SkiResort", "name": "Davraz Kayak Merkezi", "url": "https://aydogankaragoz.github.io/kayak-haritasi/davraz/", "address": {"@type": "PostalAddress", "addressRegion": "Isparta", "addressCountry": "TR"}, "geo": {"@type": "GeoCoordinates", "latitude": 37.77, "longitude": 30.7513}}</script>
 </head>
 <body class="viewer">
@@ -40,7 +40,7 @@ paint();(document.getElementById('panel')||document.querySelector('header.top')|
   <nav class="crumb" aria-label="Konum"><a href="../">Türkiye Kayak Haritası</a> · Akdeniz · <a href="../kar-kalinligi/">Kar kalınlıkları</a></nav>
   <h1>Davraz</h1>
   <p class="sub">Davraz Kayak Merkezi, Isparta ilinde 1.642 ile 2.330 metre arasında. OpenStreetMap&#x27;te 7 lift ve yaklaşık 14,6 km pist haritalanmış; en yakın havalimanı Isparta Süleyman Demirel Havalimanı (ISE), kuş uçuşu 35 km.</p>
-  <p class="how">Sürükleyerek döndürün, tekerlek ya da iki parmakla yakınlaşın, bir piste veya lifte dokunun.</p>
+  <p class="how"><span class="d">Sürükleyerek kaydırın, sağ tık ya da Ctrl ile sürükleyerek döndürün; tekerlekle imlecin olduğu yere yakınlaşın. Bir piste veya lifte tıklayın.</span><span class="t">Tek parmakla kaydırın, iki parmakla yakınlaşın ve döndürün. Bir piste veya lifte dokunun.</span></p>
   <div class="figs"><div><b>2.330 m</b><span>en yüksek lift</span></div><div><b>688 m</b><span>lift dikeyi</span></div><div><b>7</b><span>lift</span></div><div><b>14,6 km</b><span>haritalanmış pist</span></div></div>
   <section class="snow" aria-label="Kar ve hava"><div class="cm"><b>70 cm</b><span>kar kalınlığı<br>MGM ölçümü, 28 Aralık 19:45</span></div><div class="fc"><div><b>Sal</b><span>Hafif kar yağışlı</span><em>−3° / 2°</em></div><div><b>Çar</b><span>Puslu</span><em>−4° / 2°</em></div><div><b>Per</b><span>Sisli</span><em>−6° / 3°</em></div><div><b>Cum</b><span>Sisli</span><em>−5° / 2°</em></div><div><b>Cmt</b><span>Çok bulutlu</span><em>−4° / 1°</em></div></div></section>
   <h2>Zorluğa göre pistler</h2>
@@ -85,13 +85,13 @@ paint();(document.getElementById('panel')||document.querySelector('header.top')|
   <p class="foot">Pistler, liftler ve yerler © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> (ODbL). Kar kalınlığı ve hava tahmini: <a href="https://www.mgm.gov.tr/tahmin/kayakmerkezleri.aspx">Meteoroloji Genel Müdürlüğü</a>. Yükselti: AWS Terrain Tiles (Mapzen Terrarium), yaklaşık 20 m çözünürlük. Ağaçlar: ESA WorldCover 2021 (CC BY 4.0), Sentinel uydu verisinden 10 m çözünürlükte orman örtüsü. Bağımsız bir haritadır; kayak merkezi işletmesiyle bağlantısı yoktur. Lift ve pistlerin açık olup olmadığını işletmeden kontrol edin.</p>
 </aside>
 <div id="info" style="display:none" role="region" aria-live="polite" aria-labelledby="infot"><button id="infox" type="button" aria-label="Seçimi kapat">×</button><h2 id="infot"></h2><dl id="infod"></dl></div>
-<div id="compass" role="img" aria-label="Pusula: kırmızı uç kuzeyi gösterir"><svg viewBox="-18 -18 36 36" id="needle"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></div>
+<div id="mapctl"><button type="button" id="compass" aria-label="Haritayı kuzeye çevir" title="Kuzeye çevir"><svg viewBox="-18 -18 36 36" id="needle" aria-hidden="true"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></button><span class="zoom"><button type="button" id="zin" aria-label="Yakınlaştır" title="Yakınlaştır">+</button><button type="button" id="zout" aria-label="Uzaklaştır" title="Uzaklaştır">−</button></span></div>
 <button id="ride" type="button">Yolculuğu durdur</button>
 </main>
 <script id="cfg" type="application/json">{"slug": "davraz", "lat": 37.77, "lon": 30.7513, "name": "Davraz"}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script defer src="../assets/viewer.js?v=82ebbd4f"></script>
+<script defer src="../assets/viewer.js?v=b64df975"></script>
 <script>if(location.protocol==='file:')for(const a of document.querySelectorAll('a[href]')){const h=a.getAttribute('href');if(!/^[a-z]+:|^#/.test(h)&&/\/$|^\.\.?$/.test(h.split('#')[0]))a.setAttribute('href',h.replace(/^([^#]*?)\/?(#|$)/,'$1/index.html$2'))}</script>
 </body>
 </html>

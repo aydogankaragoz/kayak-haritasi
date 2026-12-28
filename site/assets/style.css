@@ -122,7 +122,16 @@ aside .foot{color:var(--mute);font-size:13px;margin-top:16px}
 #info dt{color:var(--mute)}#info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #info dd.note{grid-column:1/-1;text-align:left;color:var(--mute);font-size:14px;margin-top:6px;line-height:1.35}
 #infox{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;background:none;border:0;font-size:22px;color:var(--mute)}
-#compass{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--panel);z-index:2;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#mapctl{position:absolute;right:16px;bottom:16px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px}
+#mapctl button{display:grid;place-items:center;padding:0;border:0;background:var(--panel);color:var(--ink);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#mapctl button:hover{background:var(--btn)}
+#compass{width:48px;height:48px;min-height:48px;border-radius:50%;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#mapctl .zoom{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#mapctl .zoom button{width:44px;height:44px;min-height:44px;border-radius:0;font:500 26px/1 Barlow,sans-serif}
+#mapctl .zoom button+button{border-top:1px solid var(--line)}
+#scene canvas{cursor:grab;touch-action:none}#scene canvas:active{cursor:grabbing}
+.how .t{display:none}
+@media(hover:none){.how .d{display:none}.how .t{display:inline}}
 #compass svg{width:36px;height:36px}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:5;font:600 20px Barlow,sans-serif;color:#0f1a2a;text-align:center;pointer-events:none}
 #ride{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;display:none;background:var(--acc);color:#fff;border:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -134,7 +143,8 @@ aside .foot{color:var(--mute);font-size:13px;margin-top:16px}
  aside.min~#ride{bottom:calc(22% + 16px)}
  aside h1{font-size:34px}
  #info{top:12px;right:12px;left:12px;width:auto}
- #compass{top:12px;bottom:auto;right:12px}
+ #mapctl{top:12px;bottom:auto;right:12px}
+ #mapctl .zoom{display:none}
  #ride{bottom:calc(46% + 16px)}
 }
 

@@ -235,7 +235,7 @@ def resort_page(r, s, all_r):
   <nav class="crumb" aria-label="Konum"><a href="../">{E(SITE_NAME)}</a> · {E(r['bolge'])} · <a href="../kar-kalinligi/">Kar kalınlıkları</a></nav>
   <h1>{E(r['name'])}</h1>
   <p class="sub">{E(intro)}</p>
-  <p class="how">Sürükleyerek döndürün, tekerlek ya da iki parmakla yakınlaşın, bir piste veya lifte dokunun.</p>
+  <p class="how"><span class="d">Sürükleyerek kaydırın, sağ tık ya da Ctrl ile sürükleyerek döndürün; tekerlekle imlecin olduğu yere yakınlaşın. Bir piste veya lifte tıklayın.</span><span class="t">Tek parmakla kaydırın, iki parmakla yakınlaşın ve döndürün. Bir piste veya lifte dokunun.</span></p>
   <div class="figs">{figs_html}</div>
   {snow_block(SNOW_BY.get(slug))}
   <h2>Zorluğa göre pistler</h2>
@@ -280,7 +280,7 @@ def resort_page(r, s, all_r):
   <p class="foot">Pistler, liftler ve yerler © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> (ODbL). Kar kalınlığı ve hava tahmini: {MGM}. Yükselti: AWS Terrain Tiles (Mapzen Terrarium), yaklaşık 20 m çözünürlük.{' Ağaçlar: ESA WorldCover 2021 (CC BY 4.0), Sentinel uydu verisinden 10 m çözünürlükte orman örtüsü.' if (SITE / 'data' / r['slug'] / 'trees.json').exists() else ''}{src} Bağımsız bir haritadır; kayak merkezi işletmesiyle bağlantısı yoktur. Lift ve pistlerin açık olup olmadığını işletmeden kontrol edin.{" Otel linkleri ortaklık linkidir." if BOOKING_AID else ""}</p>
 </aside>
 <div id="info" style="display:none" role="region" aria-live="polite" aria-labelledby="infot"><button id="infox" type="button" aria-label="Seçimi kapat">×</button><h2 id="infot"></h2><dl id="infod"></dl></div>
-<div id="compass" role="img" aria-label="Pusula: kırmızı uç kuzeyi gösterir"><svg viewBox="-18 -18 36 36" id="needle"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></div>
+<div id="mapctl"><button type="button" id="compass" aria-label="Haritayı kuzeye çevir" title="Kuzeye çevir"><svg viewBox="-18 -18 36 36" id="needle" aria-hidden="true"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></button><span class="zoom"><button type="button" id="zin" aria-label="Yakınlaştır" title="Yakınlaştır">+</button><button type="button" id="zout" aria-label="Uzaklaştır" title="Uzaklaştır">−</button></span></div>
 <button id="ride" type="button">Yolculuğu durdur</button>
 </main>
 <script id="cfg" type="application/json">{json.dumps(cfg)}</script>
