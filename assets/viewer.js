@@ -1,0 +1,888 @@
+// 3D ski area viewer. Reads the resort config from <script id="cfg">, loads
+// ../data/<slug>/data.js, and draws the terrain with pistes painted on it, lifts
+// as cables with moving cabins and chairs, and skiers on the pistes. Zooming far
+// out passes through clouds into a 3D map of Turkey with every resort. Panel
+// HTML is rendered by the site builder; this script binds to its ids.
+{
+const $ = id => document.getElementById(id);
+const cfg = JSON.parse($('cfg').textContent);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st = { time: 13, ex: 1.4, lab: true, snow: !reduce, spin: false };
+const DIFF = {
+  novice: { name: 'Yeşil', label: 'Acemi', c: '#2e9d4a' },
+  easy: { name: 'Mavi', label: 'Kolay', c: '#1f6fe0' },
+  intermediate: { name: 'Kırmızı', label: 'Orta', c: '#e0262d' },
+  advanced: { name: 'Siyah', label: 'Zor', c: '#151a22' },
+  expert: { name: 'Çift siyah', label: 'Uzman', c: '#151a22' },
+  extreme: { name: 'Ekstrem', label: 'Ekstrem', c: '#151a22' },
+  freeride: { name: 'Freeride', label: 'Freeride', c: '#f07c00' },
+  unknown: { name: 'Gri', label: 'Belirtilmemiş', c: '#7d8796' },
+};
+const LIFT = { cable_car: 'Teleferik', gondola: 'Gondol', mixed_lift: 'Karma lift', chair_lift: 'Telesiyej', drag_lift: 'Teleski', 't-bar': 'Teleski (T-bar)', 'j-bar': 'Teleski (J-bar)', platter: 'Teleski', rope_tow: 'İp lift', magic_carpet: 'Yürüyen bant' };
+const fmt = n => Math.round(n).toLocaleString('tr-TR');
+const km = m => (m / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pisteName = n => /^\d+\s?[a-zç]?$/i.test(n) ? 'Pist ' + n : n;
+
+// Data comes as <script> files (window.KH[slug], TR_DEM, TR_RES) rather than
+// fetch(), so the site also works opened straight from disk (file://).
+const loaded = {};
+function loadScript(src) {
+  return loaded[src] || (loaded[src] = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => no(new Error(src + ' yüklenemedi'));
+    document.head.appendChild(s);
+  }));
+}
+// Yield to the browser between chunks of work. MessageChannel is not clamped
+// like setTimeout is in background tabs.
+const yieldTask = () => window.scheduler?.yield ? window.scheduler.yield()
+  : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+const pageUrl = slug => `../${slug}/${location.protocol === 'file:' ? 'index.html' : ''}`;
+
+// Cloud layer the camera passes through between the resort and Turkey views.
+const clouds = document.createElement('div');
+clouds.id = 'clouds';
+clouds.innerHTML = '<i></i><i></i><i></i><i></i>';
+document.body.appendChild(clouds);
+const arrival = location.hash.replace('#', '');
+if (arrival === 'ustten') { clouds.style.opacity = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// may refuse */ } }
+function setClouds(o) {
+  o = Math.max(0, Math.min(1, o));
+  clouds.style.opacity = o.toFixed(3);
+  clouds.style.transform = `scale(${(0.85 + o * 0.5).toFixed(3)})`;
+}
+
+function start(saved) {
+  Object.assign(st, saved && typeof saved === 'object' ? saved : {});
+  loadScript(`../data/${cfg.slug}/data.js`)
+    .then(() => { const d = window.KH[cfg.slug]; return build(d.t, d.f); })
+    .catch(e => { $('loadmsg').textContent = 'Arazi yüklenemedi: ' + e.message; });
+}
+
+async function build(terrain, feats) {
+  if (!window.THREE) { $('loadmsg').textContent = '3D kütüphanesi yüklenemedi.'; return; }
+  const meta = terrain[0], G = terrain.slice(1);
+  const W = meta.w, D = meta.d, C = meta.cols, R = meta.rows, SPAN = Math.max(W, D);
+  const pistes = feats.filter(f => f.t === 'piste');
+  const lifts = feats.filter(f => f.t === 'lift');
+  const woods = feats.filter(f => f.t === 'wood').map(f => f.p);
+  const seen = new Set();
+  const points = feats.filter(f => f.t === 'point' && !(f.n && seen.has(f.n)) && (seen.add(f.n), true));
+  let lo = Infinity, hi = -Infinity;
+  for (const row of G) for (const v of row) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const BASE = lo - 40;
+
+  // ---------- height sampling ----------
+  const hg = (gx, gy) => {
+    gx = Math.max(0, Math.min(C - 1.001, gx)); gy = Math.max(0, Math.min(R - 1.001, gy));
+    const i = gy | 0, j = gx | 0, fy = gy - i, fx = gx - j;
+    return G[i][j] * (1 - fx) * (1 - fy) + G[i][j + 1] * fx * (1 - fy) + G[i + 1][j] * (1 - fx) * fy + G[i + 1][j + 1] * fx * fy;
+  };
+  const hAt = (x, z) => hg((x + W / 2) / W * (C - 1), (z + D / 2) / D * (R - 1));
+  const Y = h => (h - BASE) * st.ex;
+
+  const len2 = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+  for (const f of [...pistes, ...lifts]) {
+    f.len = len2(f.p);
+    f.top = Math.max(...f.e); f.bot = Math.min(...f.e);
+    f.len3 = Math.hypot(f.len, f.top - f.bot);
+  }
+
+  // ---------- renderer & scene ----------
+  const host = $('scene');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xcfe2f4, SPAN * 1.6, SPAN * 4.5);
+  const camera = new THREE.PerspectiveCamera(42, 1, 10, SPAN * 12);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minDistance = 200; controls.maxDistance = SPAN * 2.6;
+  controls.autoRotateSpeed = 0.35;
+
+  // ---------- terrain texture ----------
+  const TEX = innerWidth < 720 ? 1280 : 1792;
+  const TW = Math.round(TEX * W / SPAN), TH = Math.round(TEX * D / SPAN), sx = TW / W;
+  const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
+  const cx = cv.getContext('2d');
+  const img = cx.createImageData(TW, TH), px = img.data;
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const vnoise = (x, y) => {
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+  };
+  const cw = W / (C - 1), ch = D / (R - 1);
+  // Painted in slices that yield to the browser, so the page stays responsive while the texture builds.
+  let slice = performance.now();
+  for (let y = 0; y < TH; y++) {
+    if (performance.now() - slice > 10) { await yieldTask(); slice = performance.now(); }
+    const gy = y / (TH - 1) * (R - 1);
+    for (let x = 0; x < TW; x++) {
+      const gx = x / (TW - 1) * (C - 1);
+      const h = hg(gx, gy);
+      const dx = (hg(gx + .5, gy) - hg(gx - .5, gy)) / cw, dz = (hg(gx, gy + .5) - hg(gx, gy - .5)) / ch;
+      const grad = Math.hypot(dx, dz), slope = Math.atan(grad) * 57.3;
+      const n = vnoise(x / 9, y / 9) * .6 + vnoise(x / 3, y / 3) * .4;
+      const t = Math.min(1, Math.max(0, (h - lo) / Math.max(400, hi - lo)));
+      let r = 222 + 22 * t, g = 229 + 18 * t, b = 238 + 14 * t;
+      const rock = Math.min(1, Math.max(0, (slope - 30 + (n - .5) * 16) / 7));
+      r += (112 - r) * rock * .85; g += (103 - g) * rock * .85; b += (96 - b) * rock * .85;
+      const grain = (hash(x, y) - .5) * 6;
+      r += grain; g += grain; b += grain;
+      const mpp = grad / sx + 1e-3;
+      for (const [step, a] of [[250, .34], [50, .14]]) {
+        const d = Math.abs(((h / step) % 1 + 1) % 1 - .5) * step;
+        const dist = (step / 2 - d) / mpp;
+        if (dist < .9) { const k = a * (1 - dist / .9); r += (60 - r) * k; g += (92 - g) * k; b += (138 - b) * k; break; }
+      }
+      const o = (y * TW + x) * 4;
+      px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
+    }
+  }
+  cx.putImageData(img, 0, 0);
+  const T = p => [(p[0] + W / 2) * sx, (p[1] + D / 2) * sx];
+  const path = pts => { cx.beginPath(); pts.forEach((p, i) => { const [a, b] = T(p); i ? cx.lineTo(a, b) : cx.moveTo(a, b); }); };
+  for (const w of woods) {
+    cx.save(); path(w); cx.closePath(); cx.clip();
+    cx.fillStyle = 'rgba(70,96,80,.28)'; cx.fill();
+    cx.fillStyle = '#2f4a3b';
+    const xs = w.map(p => T(p)[0]), ys = w.map(p => T(p)[1]);
+    const x0 = Math.max(0, Math.min(...xs)), x1 = Math.min(TW, Math.max(...xs)), y0 = Math.max(0, Math.min(...ys)), y1 = Math.min(TH, Math.max(...ys));
+    const step = Math.max(2.2, 6 * sx);
+    for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step)
+      if (hash(x, y) < .45) { cx.beginPath(); cx.arc(x + hash(y, x) * step, y + hash(x + 1, y) * step, (.35 + hash(y + 3, x) * .4) * step, 0, 7); cx.fill(); }
+    cx.restore();
+  }
+  cx.lineJoin = cx.lineCap = 'round';
+  for (const p of pistes) if (p.area) { path(p.p); cx.closePath(); cx.fillStyle = '#fbfdff'; cx.fill(); cx.globalAlpha = .22; cx.fillStyle = DIFF[p.d].c; cx.fill(); cx.globalAlpha = 1; }
+  for (const p of pistes) if (!p.area) { path(p.p); cx.strokeStyle = '#fbfdff'; cx.lineWidth = 42 * sx; cx.stroke(); }
+  for (const p of pistes) { path(p.p); if (p.area) cx.closePath(); cx.strokeStyle = DIFF[p.d].c; cx.lineWidth = Math.max(2, (p.area ? 4 : 10) * sx); cx.stroke(); }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  // ---------- terrain mesh ----------
+  const geo = new THREE.PlaneGeometry(W, D, C - 1, R - 1);
+  geo.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: .92, metalness: 0 }));
+  ground.castShadow = ground.receiveShadow = true;
+  scene.add(ground);
+  const skirt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x6e645a, roughness: 1, side: THREE.DoubleSide }));
+  scene.add(skirt);
+  const FLOOR = -SPAN * .04;
+
+  function shapeTerrain() {
+    const pos = geo.attributes.position;
+    for (let r = 0, k = 0; r < R; r++) for (let c = 0; c < C; c++, k++) pos.setY(k, Y(G[r][c]));
+    pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    const v = [], edge = pts => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        v.push(a[0], a[1], a[2], b[0], b[1], b[2], a[0], FLOOR, a[2], b[0], b[1], b[2], b[0], FLOOR, b[2], a[0], FLOOR, a[2]);
+      }
+    };
+    const xs = c => -W / 2 + c * cw, zs = r => -D / 2 + r * ch;
+    edge(Array.from({ length: C }, (_, c) => [xs(c), Y(G[0][c]), zs(0)]));
+    edge(Array.from({ length: C }, (_, c) => [xs(c), Y(G[R - 1][c]), zs(R - 1)]));
+    edge(Array.from({ length: R }, (_, r) => [xs(0), Y(G[r][0]), zs(r)]));
+    edge(Array.from({ length: R }, (_, r) => [xs(C - 1), Y(G[r][C - 1]), zs(r)]));
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); sg.computeVertexNormals();
+    skirt.geometry.dispose(); skirt.geometry = sg;
+  }
+
+  // ---------- lifts ----------
+  const liftGroup = new THREE.Group(); scene.add(liftGroup);
+  const cableMat = { open: new THREE.LineBasicMaterial({ color: 0x1b2230 }), disused: new THREE.LineDashedMaterial({ color: 0x5b6474, dashSize: 30, gapSize: 25 }) };
+  const pylonMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: .6, metalness: .4 });
+  const stationMat = new THREE.MeshStandardMaterial({ color: 0xc23b2e, roughness: .7 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x2b313b, roughness: .8 });
+  const cableH = l => (l.k === 'gondola' || l.k === 'cable_car' ? 22 : l.k === 'chair_lift' || l.k === 'mixed_lift' ? 12 : 4);
+  const cablePts = l => l.p.map((q, i) => new THREE.Vector3(q[0], Y(hAt(q[0], q[1])) + cableH(l) * Math.max(1, st.ex * .8) * (i === 0 || i === l.p.length - 1 ? .7 : 1), q[1]));
+  function buildLifts() {
+    liftGroup.clear();
+    for (const l of lifts) {
+      const pts = cablePts(l);
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cableMat[l.s]);
+      if (l.s !== 'open') line.computeLineDistances();
+      liftGroup.add(line);
+      if (l.s !== 'open' || l.k === 'magic_carpet') continue;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const gy = Y(hAt(pts[i].x, pts[i].z)), hgt = pts[i].y - gy;
+        if (hgt < 2) continue;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, hgt, 6), pylonMat);
+        m.position.set(pts[i].x, gy + hgt / 2, pts[i].z); m.castShadow = true; liftGroup.add(m);
+      }
+      for (const i of [0, pts.length - 1]) {
+        const j = i ? i - 1 : 1, ang = Math.atan2(pts[j].x - pts[i].x, pts[j].z - pts[i].z);
+        const big = l.k === 'gondola' || l.k === 'cable_car' ? 1.6 : l.k === 'chair_lift' ? 1 : .6;
+        const s = new THREE.Group();
+        const box = new THREE.Mesh(new THREE.BoxGeometry(18 * big, 10 * big, 30 * big), stationMat);
+        box.position.y = 5 * big;
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(22 * big, 2.5, 34 * big), roofMat); roof.position.y = 11 * big;
+        s.add(box, roof); box.castShadow = roof.castShadow = true;
+        s.position.set(pts[i].x, Y(hAt(pts[i].x, pts[i].z)), pts[i].z); s.rotation.y = ang;
+        liftGroup.add(s);
+      }
+    }
+    buildMovers();
+  }
+
+  // ---------- moving cabins, chairs and skiers ----------
+  // Polyline walked by arc length: at(s) writes the point and returns the heading.
+  function walker(pts) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const L = cum[cum.length - 1];
+    return {
+      L, at(s, out) {
+        s = Math.max(0, Math.min(L, s));
+        let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+        const a = pts[i - 1], b = pts[i], k = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+        out.lerpVectors(a, b, k);
+        return Math.atan2(b.x - a.x, b.z - a.z);
+      },
+    };
+  }
+  const sideShift = (pts, o) => pts.map((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    return new THREE.Vector3(p.x + dz / l * o, p.y, p.z - dx / l * o);
+  });
+  const box = (w, h, d, y) => new THREE.BoxGeometry(w, h, d).translate(0, y, 0);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x2b313b, roughness: .5, metalness: .6 });
+  const cabinMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .45, metalness: .2 });
+  const seatMat = new THREE.MeshStandardMaterial({ color: 0x1d2633, roughness: .7 });
+  // kind -> gap between carriers (m), speed (m/s), side offset of the two cable runs, parts
+  const CARRIER = {
+    cab: { gap: 72, v: 5, off: 5, parts: [[box(.5, 6, .5, -3), metal], [box(5.5, 6.5, 6.5, -9), cabinMat, true]] },
+    tram: { v: 7, off: 7, parts: [[box(.8, 7, .8, -3.5), metal], [box(9, 8, 14, -11), cabinMat, true]] },
+    chair: { gap: 34, v: 2.4, off: 4, parts: [[box(.4, 6, .4, -3), metal], [box(7, .8, 2.6, -6.2), seatMat], [box(7, 2.6, .5, -5, ), seatMat]] },
+    bar: { gap: 28, v: 2.8, off: 2, parts: [[box(.3, 4.5, .3, -2.2), metal], [box(2.6, .35, .35, -4.4), metal]] },
+  };
+  const KIND = { gondola: 'cab', mixed_lift: 'cab', cable_car: 'tram', chair_lift: 'chair', drag_lift: 'bar', 't-bar': 'bar', 'j-bar': 'bar', platter: 'bar' };
+  const CAB_COLORS = [0xd6246e, 0xe8b31c, 0x1f6fe0, 0xe0262d, 0x2e9d4a, 0xf3f5f8];
+  const moverGroup = new THREE.Group(); scene.add(moverGroup);
+  let runs = [], skiers = null, skierMesh = null;
+  function buildMovers() {
+    if (skierMesh) { skierMesh.geometry.dispose(); skierMesh = null; }
+    moverGroup.children.forEach(m => m.dispose?.());
+    moverGroup.clear(); runs = [];
+    const byKind = {};
+    lifts.filter(l => l.s === 'open' && KIND[l.k]).forEach((l, li) => {
+      const kind = KIND[l.k], C = CARRIER[kind];
+      let pts = cablePts(l);
+      if (l.e[0] > l.e[l.e.length - 1]) pts = pts.reverse();
+      const up = walker(sideShift(pts, C.off)), down = walker(sideShift(pts, -C.off).reverse());
+      const n = kind === 'tram' ? 2 : Math.max(2, Math.round(2 * up.L / C.gap));
+      const run = { kind, up, down, n, v: C.v, color: CAB_COLORS[li % CAB_COLORS.length], first: 0 };
+      run.first = (byKind[kind] = byKind[kind] || []).reduce((s, r) => s + r.n, 0);
+      byKind[kind].push(run); runs.push(run);
+    });
+    for (const kind in byKind) {
+      const total = byKind[kind].reduce((s, r) => s + r.n, 0), meshes = [];
+      for (const [g, mat, tint] of CARRIER[kind].parts) {
+        const m = new THREE.InstancedMesh(g, mat, total);
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false;
+        if (tint) byKind[kind].forEach(r => { const c = new THREE.Color(r.color); for (let i = 0; i < r.n; i++) m.setColorAt(r.first + i, c); });
+        moverGroup.add(m); meshes.push(m);
+      }
+      byKind[kind].forEach(r => { r.meshes = meshes; });
+    }
+    // skiers: a few per piste line, top to bottom, swinging side to side
+    const lines = pistes.filter(p => !p.area && p.len > 150);
+    skiers = [];
+    for (const p of lines) {
+      let q = p.p; if (p.e[0] < p.e[p.e.length - 1]) q = [...q].reverse();
+      const w = walker(q.map(v => new THREE.Vector3(v[0], 0, v[1])));
+      const n = Math.min(6, Math.max(1, Math.round(w.L / 260)));
+      for (let i = 0; i < n; i++) skiers.push({ w, s: Math.random() * w.L, v: 6 + Math.random() * 7, sw: 5 + Math.random() * 9, ph: Math.random() * 6 });
+    }
+    if (skiers.length) {
+      skierMesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(1.4, 2.6, 2, 6).translate(0, 2.8, 0), new THREE.MeshStandardMaterial({ roughness: .6 }), skiers.length);
+      skierMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); skierMesh.frustumCulled = false;
+      const jackets = [0xd6246e, 0xe8b31c, 0x1f6fe0, 0xe0262d, 0x111827, 0x17a589, 0xf07c00];
+      skiers.forEach((k, i) => skierMesh.setColorAt(i, new THREE.Color(jackets[i % jackets.length])));
+      moverGroup.add(skierMesh);
+    }
+    moveMovers(0);
+  }
+  const mm = new THREE.Matrix4(), mq = new THREE.Quaternion(), mp = new THREE.Vector3(), ms = new THREE.Vector3(1, 1, 1), up_ = new THREE.Vector3(0, 1, 0);
+  let clock = 0;
+  function moveMovers(dt) {
+    clock += dt;
+    for (const r of runs) {
+      const L = r.up.L, loop = 2 * L;
+      for (let i = 0; i < r.n; i++) {
+        let head;
+        if (r.kind === 'tram') {
+          // two cabins shuttling: one goes up while the other comes down, with a pause at the stations
+          const T = L / r.v + 40, ph = (clock % (2 * T)) / T, k = Math.min(1, Math.max(0, (ph % 1) * T / (T - 40)));
+          const e = .5 - .5 * Math.cos(Math.PI * k), goingUp = (ph < 1) === (i === 0);
+          head = goingUp ? r.up.at(e * L, mp) : r.down.at(e * L, mp);
+        } else {
+          const s = (clock * r.v + i * loop / r.n) % loop;
+          head = s < L ? r.up.at(s, mp) : r.down.at(s - L, mp);
+        }
+        mq.setFromAxisAngle(up_, head); mm.compose(mp, mq, ms);
+        for (const m of r.meshes) m.setMatrixAt(r.first + i, mm);
+      }
+    }
+    for (const m of moverGroup.children) if (m.isInstancedMesh) m.instanceMatrix.needsUpdate = true;
+    if (!skierMesh) return;
+    skiers.forEach((k, i) => {
+      k.s += k.v * dt;
+      if (k.s > k.w.L) k.s -= k.w.L;
+      const head = k.w.at(k.s, mp), sway = Math.sin(k.s / 22 + k.ph);
+      mp.x += Math.cos(head) * sway * k.sw; mp.z -= Math.sin(head) * sway * k.sw;
+      mp.y = Y(hAt(mp.x, mp.z));
+      mq.setFromAxisAngle(up_, head + Math.cos(k.s / 22 + k.ph) * .6); mm.compose(mp, mq, ms);
+      skierMesh.setMatrixAt(i, mm);
+    });
+    skierMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- highlight ----------
+  let hls = [];
+  const hlMat = new THREE.LineBasicMaterial({ color: 0xd6246e, depthTest: false, transparent: true });
+  function drape(f) {
+    if (f.t === 'lift') return cablePts(f);
+    const p = f.p, out = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / 8));
+      for (let k = 0; k < n; k++) {
+        const x = p[i][0] + (p[i + 1][0] - p[i][0]) * k / n, z = p[i][1] + (p[i + 1][1] - p[i][1]) * k / n;
+        out.push(new THREE.Vector3(x, Y(hAt(x, z)) + 4, z));
+      }
+    }
+    const q = p[p.length - 1]; out.push(new THREE.Vector3(q[0], Y(hAt(q[0], q[1])) + 4, q[1]));
+    return out;
+  }
+  function highlight(list) {
+    for (const h of hls) { scene.remove(h); h.geometry.dispose(); }
+    hls = (list || []).map(f => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(drape(f)), hlMat);
+      l.renderOrder = 10; scene.add(l); return l;
+    });
+  }
+
+  // ---------- light & sky ----------
+  const hemi = new THREE.HemisphereLight(0xdfeaff, 0x8a7f74, .55); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const E = SPAN * .72;
+  Object.assign(sun.shadow.camera, { left: -E, right: E, top: E, bottom: -E, near: 100, far: SPAN * 5 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 3;
+  scene.add(sun, sun.target);
+  const now = new Date();
+  const doy = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(now.getFullYear(), 0, 0)) / 864e5);
+  const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)) * Math.PI / 180;
+  const LAT = cfg.lat * Math.PI / 180;
+  const mix = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)));
+  const col = h => new THREE.Color(h);
+  function setSun() {
+    const H = (st.time + (cfg.lon - 45) / 15 - 12) * 15 * Math.PI / 180;
+    const el = Math.asin(Math.sin(LAT) * Math.sin(decl) + Math.cos(LAT) * Math.cos(decl) * Math.cos(H));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(decl) * Math.cos(LAT));
+    const d = new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    sun.position.copy(d.multiplyScalar(SPAN * 2)); sun.target.position.set(0, 0, 0);
+    const e = el * 57.3, dusk = Math.max(0, 1 - Math.abs(e - 2) / 10);
+    sun.intensity = 2.3 * Math.min(1, Math.max(0, (e + 1) / 10));
+    sun.color.copy(mix(col(0xffb27a), col(0xfff6ea), e / 25));
+    hemi.intensity = .14 + .44 * Math.min(1, Math.max(0, (e + 8) / 20));
+    hemi.color.copy(mix(col(0x5a6aa0), col(0xdfeaff), (e + 6) / 16));
+    const top = mix(col(0x0a1430), col(0x2f6fd0), (e + 6) / 14);
+    let hz = mix(col(0x22304f), col(0xcfe2f4), (e + 6) / 14);
+    hz = mix(hz, col(0xf3bf96), dusk * .8);
+    document.documentElement.style.setProperty('--top', '#' + top.getHexString());
+    document.documentElement.style.setProperty('--hz', '#' + hz.getHexString());
+    scene.fog.color.copy(hz);
+    const hh = Math.floor(st.time), mm = Math.round((st.time - hh) * 60);
+    $('timeo').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+    $('sunlbl').textContent = `Güneş, ${now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}`;
+  }
+
+  // ---------- labels ----------
+  const labels = [];
+  const addLabel = (text, x, z, cls, lift = 0) => {
+    const el = document.createElement('div'); el.textContent = text; if (cls) el.className = cls;
+    $('labels').appendChild(el); labels.push({ el, x, z, lift });
+  };
+  const longestBy = list => {
+    const m = new Map();
+    for (const f of list) if (f.n && (!m.has(f.n) || m.get(f.n).len < f.len)) m.set(f.n, f);
+    return [...m.values()];
+  };
+  const mid = f => f.p[Math.floor(f.p.length / 2)];
+  for (const p of points) if (p.k === 'peak' && (p.n || p.ele)) addLabel([p.n, p.ele && fmt(+p.ele) + ' m'].filter(Boolean).join(' '), p.p[0], p.p[1], 'pk');
+  for (const l of longestBy(lifts)) { const m = mid(l); addLabel(l.n, m[0], m[1], 'lf', 25); }
+  for (const p of longestBy(pistes)) { const m = mid(p); addLabel(pisteName(p.n), m[0], m[1], 'ps ' + p.d, 8); }
+  for (const p of points) if (p.k !== 'peak' && p.n && /hotel|chalet|guest_house|alpine_hut/.test(p.k)) addLabel(p.n, p.p[0], p.p[1], '', 30);
+  const v3 = new THREE.Vector3();
+  function placeLabels() {
+    const w = host.clientWidth, h = host.clientHeight, taken = [];
+    for (const L of labels) {
+      v3.set(L.x, Y(hAt(L.x, L.z)) + 20 + L.lift, L.z).project(camera);
+      const vis = st.lab && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+      L.el.style.display = vis ? '' : 'none';
+      if (!vis) continue;
+      const x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h, lw = L.w || (L.w = L.el.offsetWidth || 90);
+      if (taken.some(r => Math.abs(r[0] - x) < (r[2] + lw) / 2 + 4 && Math.abs(r[1] - y) < 22)) { L.el.style.display = 'none'; continue; }
+      taken.push([x, y, lw]);
+      L.el.style.left = x + 'px'; L.el.style.top = y + 'px';
+    }
+  }
+
+  // ---------- snowfall ----------
+  const SN = 3000, sp = new Float32Array(SN * 3), SB = 700;
+  for (let i = 0; i < SN * 3; i++) sp[i] = (Math.random() - .5) * SB * 2;
+  const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const snow = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, transparent: true, opacity: .8, depthWrite: false }));
+  scene.add(snow);
+
+  // ---------- picking ----------
+  const segDist = (x, z, p) => {
+    let best = Infinity;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [ax, az] = p[i], [bx, bz] = p[i + 1], vx = bx - ax, vz = bz - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+      best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
+    }
+    return best;
+  };
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(ground)[0];
+    if (!hit) return null;
+    let best = null, bd = Math.max(25, hit.distance * .012);
+    for (const f of [...lifts, ...pistes]) {
+      const d = segDist(hit.point.x, hit.point.z, f.p) * (f.t === 'lift' ? .8 : 1);
+      if (d < bd) { bd = d; best = f; }
+    }
+    return best;
+  }
+  const kindOf = f => `${LIFT[f.k] || 'Lift'}${f.s === 'open' ? '' : ' (kullanım dışı)'}`;
+  const title = f => f.t === 'lift' ? (f.n || kindOf(f)) : (f.n ? pisteName(f.n) : `${DIFF[f.d].name} pist`);
+  const brief = f => f.t === 'lift'
+    ? `${title(f)} · ${fmt(f.bot)} → ${fmt(f.top)} m · ${km(f.len3)} km`
+    : `${title(f)} · ${km(f.len3)} km · ${fmt(f.top - f.bot)} m düşüş`;
+
+  // ---------- info card ----------
+  let selected = null;
+  function select(f, fly, group) {
+    selected = f;
+    const list = group || (f ? [f] : []);
+    highlight(list);
+    document.querySelectorAll('[data-id],[data-name]').forEach(b => b.classList.toggle('on', !!f && (b.dataset.id === f.id || (!!group && b.dataset.name === f.n))));
+    if (!f) { $('info').style.display = 'none'; return; }
+    const sum = (k) => list.reduce((s, g) => s + g[k], 0);
+    const top = Math.max(...list.map(g => g.top)), bot = Math.min(...list.map(g => g.bot)), len3 = sum('len3'), len = sum('len');
+    $('infot').innerHTML = `<i style="background:${f.t === 'lift' ? '#55657f' : DIFF[f.d].c}"></i>`;
+    $('infot').append(title(f));
+    const o = f.o || {};
+    const rows = f.t === 'lift'
+      ? [['Tip', o.kind || kindOf(f)], ['Alt istasyon', fmt(f.bot) + ' m'], ['Üst istasyon', fmt(f.top) + ' m'], ['Dikey', fmt(f.top - f.bot) + ' m'], ['Haritadaki uzunluk', fmt(f.len3) + ' m'], ['Resmî uzunluk', o.len], ['Yapım yılı', o.yr], ['Kapasite', (o.cap || f.cap) && fmt(o.cap || f.cap) + ' kişi/saat'], ['Kişi / taşıyıcı', f.occ], ['Durum', f.s === 'open' ? 'Çalışıyor (OSM)' : 'Kullanım dışı (OSM)']]
+      : [['Zorluk', DIFF[f.d].label], ['Üst', fmt(top) + ' m'], ['Alt', fmt(bot) + ' m'], ['Dikey düşüş', fmt(top - bot) + ' m'], ['Uzunluk', fmt(len3) + ' m' + (list.length > 1 ? ` (${list.length} parça)` : '')], ['Resmî uzunluk', o.len], ['Not', o.note], ['Gece kayağı', f.night ? 'Var' : ''], ['Ortalama eğim', Math.atan((top - bot) / (len || 1)) * 57.3 > 0 ? (Math.atan((top - bot) / (len || 1)) * 57.3).toFixed(0) + '°' : '']];
+    $('infod').innerHTML = rows.filter(r => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')
+      + (f.c === 'est' ? `<dd class="note">İsim, harita çizgisiyle uzunluk, yükseklik ve bölgeye göre eşleştirildi: en iyi tahmin.</dd>` : '');
+    $('info').style.display = 'block';
+    if (fly) flyToFeatures(list);
+  }
+  $('infox').addEventListener('click', () => select(null));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-id],button[data-name]');
+    if (!b) return;
+    if (b.dataset.id) { const f = lifts.find(l => l.id === b.dataset.id); if (f) select(f, true); }
+    else { const g = pistes.filter(p => p.n === b.dataset.name); if (g.length) select(g.reduce((a, c) => a.len > c.len ? a : c), true, g); }
+    if (innerWidth < 720) $('scene').scrollIntoView?.();
+  });
+
+  // ---------- camera ----------
+  let tween = null, ride = null;
+  const target0 = (() => {
+    const all = [...lifts, ...pistes];
+    if (!all.length) return { c: [0, 0], dir: [0, -1] };
+    let xs = 0, zs = 0, n = 0, topP = null, botP = null, tE = -1e9, bE = 1e9;
+    for (const f of all) f.p.forEach((q, i) => { xs += q[0]; zs += q[1]; n++; if (f.e[i] > tE) { tE = f.e[i]; topP = q; } if (f.e[i] < bE) { bE = f.e[i]; botP = q; } });
+    const dx = botP[0] - topP[0], dz = botP[1] - topP[1], l = Math.hypot(dx, dz) || 1;
+    return { c: [xs / n, zs / n], dir: [dx / l, dz / l] };
+  })();
+  function flyTo(pos, target, ms = 1400) {
+    if (reduce) ms = 0;
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, s: performance.now(), ms };
+  }
+  function flyToFeatures(list) {
+    const xs = list.flatMap(f => f.p.map(q => q[0])), zs = list.flatMap(f => f.p.map(q => q[1]));
+    const cx_ = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), 300);
+    const tgt = new THREE.Vector3(cx_, Y(hAt(cx_, cz)), cz);
+    const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+    if (!dir.lengthSq()) dir.set(0, 0, -1);
+    const dist = ext * 1.7 + 400;
+    flyTo(tgt.clone().add(dir.multiplyScalar(dist)).setY(tgt.y + dist * .55), tgt);
+  }
+  const view = (sign, dist, h) => {
+    const [cx_, cz] = target0.c, [dx, dz] = target0.dir;
+    const tgt = new THREE.Vector3(cx_, Y(hAt(cx_, cz)), cz);
+    return [new THREE.Vector3(cx_ + dx * sign * SPAN * dist - dz * SPAN * .25, tgt.y + SPAN * h, cz + dz * sign * SPAN * dist + dx * SPAN * .25), tgt];
+  };
+  const views = {
+    below: () => flyTo(...view(1, 1.05, .5)),
+    summit: () => flyTo(...view(-1, .75, .38)),
+    map: () => { const [, t] = view(1, 0, 0); flyTo(new THREE.Vector3(t.x, t.y + SPAN * 1.45, t.z + 1), t); },
+  };
+  for (const k in views) $('v-' + k).addEventListener('click', () => { stopRide(); views[k](); });
+
+  const rideLift = (() => {
+    const open = lifts.filter(l => l.s === 'open');
+    const pickL = ks => open.filter(l => ks.includes(l.k)).sort((a, b) => b.len3 - a.len3)[0];
+    return pickL(['gondola', 'cable_car']) || pickL(['chair_lift', 'mixed_lift']);
+  })();
+  if (!rideLift) $('v-ride').remove();
+  else $('v-ride').textContent = `${rideLift.n || LIFT[rideLift.k]} ile yukarı çık`;
+  function startRide() {
+    select(rideLift, false);
+    let p = drape(rideLift);
+    if (rideLift.e[0] > rideLift.e[rideLift.e.length - 1]) p = p.reverse();
+    ride = { curve: new THREE.CatmullRomCurve3(p), s: performance.now(), ms: reduce ? 1 : Math.max(20000, rideLift.len3 * 14) };
+    controls.enabled = false; tween = null;
+    $('ride').style.display = 'block'; $('v-ride').classList.add('on');
+  }
+  function stopRide() {
+    if (!ride) return;
+    ride = null; controls.enabled = true;
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    controls.target.copy(camera.position).add(dir.multiplyScalar(600));
+    $('ride').style.display = 'none'; $('v-ride')?.classList.remove('on');
+  }
+  $('v-ride')?.addEventListener('click', () => ride ? stopRide() : startRide());
+  $('ride').addEventListener('click', stopRide);
+
+  // ---------- inputs ----------
+  const save = () => window.claude?.hot?.snapshot?.(() => ({ ...st }));
+  $('time').value = st.time; $('ex').value = st.ex; $('lab').checked = st.lab; $('snow').checked = st.snow; $('spin').checked = st.spin;
+  $('exo').textContent = st.ex.toFixed(1);
+  $('time').addEventListener('input', e => { st.time = +e.target.value; setSun(); save(); });
+  $('ex').addEventListener('input', e => {
+    const old = st.ex; st.ex = +e.target.value; $('exo').textContent = st.ex.toFixed(1);
+    const k = st.ex / old; controls.target.y *= k; camera.position.y *= k;
+    shapeTerrain(); buildLifts(); if (selected) highlight(hls.length > 1 ? pistes.filter(p => p.n === selected.n) : [selected]); save();
+  });
+  $('lab').addEventListener('change', e => { st.lab = e.target.checked; save(); });
+  $('snow').addEventListener('change', e => { st.snow = e.target.checked; save(); });
+  $('spin').addEventListener('change', e => { st.spin = e.target.checked; save(); });
+
+  const tip = $('tip');
+  let hoverEv = null, down = null;
+  renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
+  renderer.domElement.addEventListener('pointerleave', () => { hoverEv = null; tip.style.display = 'none'; });
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    if (TR.mode === 'tr') { trPick(e); return; }
+    const f = pick(e);
+    if (f && f.t === 'piste' && f.n) select(f, false, pistes.filter(p => p.n === f.n));
+    else if (f || !ride) select(f, false);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { stopRide(); select(null); } });
+
+  // ---------- zoomed-out Turkey view ----------
+  // Pulling the camera back past FAR fades through clouds into a relief map of
+  // Turkey (1 unit = 1 km) with every resort as a pin. Diving into a pin comes
+  // back down into this resort, or opens that resort's page.
+  const FADE0 = SPAN * 2.2, FAR = SPAN * 3.2, EXT = 14;
+  controls.maxDistance = FAR;
+  const TR = { mode: 'resort', scene: null, cam: null, ctl: null, tw: null, pins: [], marks: [], ring: null, busy: false };
+  const trLabels = document.createElement('div'); trLabels.id = 'trlabels'; trLabels.style.display = 'none'; document.body.appendChild(trLabels);
+  const hud = document.createElement('div'); hud.id = 'trhud'; hud.hidden = true;
+  hud.innerHTML = `<p><b>Türkiye'deki kayak merkezleri</b><span>Bir merkeze tıklayın · rakam son MGM kar ölçümü</span></p><a href="${location.protocol === 'file:' ? '../index.html' : '../'}">Ana sayfa</a><button type="button">${esc(cfg.name || 'Merkez')} haritasına dön</button>`;
+  document.body.appendChild(hud);
+  const sph = new THREE.Spherical();
+  let DEM = null;
+  const trXZ = (lat, lon) => [(lon - (DEM.lon0 + DEM.lon1) / 2) * DEM.kx, ((DEM.lat0 + DEM.lat1) / 2 - lat) * DEM.ky];
+  const demAt = (gx, gy) => {
+    gx = Math.max(0, Math.min(DEM.cols - 1.001, gx)); gy = Math.max(0, Math.min(DEM.rows - 1.001, gy));
+    const i = gy | 0, j = gx | 0, fx = gx - j, fy = gy - i, g = DEM.g, C_ = DEM.cols;
+    return (g[i * C_ + j] * (1 - fx) * (1 - fy) + g[i * C_ + j + 1] * fx * (1 - fy) + g[(i + 1) * C_ + j] * (1 - fx) * fy + g[(i + 1) * C_ + j + 1] * fx * fy) * DEM.step;
+  };
+  const trH = (lat, lon) => demAt((lon - DEM.lon0) / (DEM.lon1 - DEM.lon0) * (DEM.cols - 1), (DEM.lat1 - lat) / (DEM.lat1 - DEM.lat0) * (DEM.rows - 1));
+  const CITIES = [['İstanbul', 41.01, 28.98], ['Ankara', 39.93, 32.86], ['İzmir', 38.42, 27.14], ['Antalya', 36.89, 30.71], ['Konya', 37.87, 32.48],
+    ['Trabzon', 41.0, 39.72], ['Samsun', 41.29, 36.33], ['Diyarbakır', 37.91, 40.24], ['Van', 38.5, 43.38], ['Adana', 37.0, 35.32], ['Sivas', 39.75, 37.02]];
+
+  function buildTurkey() {
+    DEM = window.TR_DEM;
+    const bin = atob(DEM.h); DEM.g = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) DEM.g[i] = bin.charCodeAt(i);
+    const Cc = DEM.cols, Rr = DEM.rows, Wk = (DEM.lon1 - DEM.lon0) * DEM.kx, Dk = (DEM.lat1 - DEM.lat0) * DEM.ky;
+    const s3 = new THREE.Scene();
+    s3.fog = new THREE.Fog(0xcfe2f4, 2200, 5200);
+    const cam = new THREE.PerspectiveCamera(42, camera.aspect, 1, 12000);
+    const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+    Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 30, maxDistance: 2800, screenSpacePanning: false });
+
+    // relief texture: Turkey in colour, neighbours faded, white border
+    const TWt = Cc * 3, THt = Rr * 3;
+    const mk = () => { const c = document.createElement('canvas'); c.width = TWt; c.height = THt; return c; };
+    const cvA = mk(), cvB = mk(), a = cvA.getContext('2d'), b = cvB.getContext('2d');
+    const iv = b.createImageData(TWt, THt), idm = a.createImageData(TWt, THt);
+    const STOPS = [[0, [116, 156, 98]], [500, [150, 168, 104]], [1100, [186, 172, 118]], [1700, [160, 132, 98]], [2600, [138, 116, 98]]];
+    for (let y = 0; y < THt; y++) for (let x = 0; x < TWt; x++) {
+      const h = demAt(x / (TWt - 1) * (Cc - 1), y / (THt - 1) * (Rr - 1)), o = (y * TWt + x) * 4;
+      let c;
+      if (h <= 1) c = [86, 128, 159];
+      else {
+        let i = 1; while (i < STOPS.length - 1 && STOPS[i][0] < h) i++;
+        const [h0, c0] = STOPS[i - 1], [h1, c1] = STOPS[i], k = Math.max(0, Math.min(1, (h - h0) / (h1 - h0)));
+        c = c0.map((v, j) => v + (c1[j] - v) * k);
+        const sn = Math.max(0, Math.min(1, (h - 1500) / 900));
+        c = c.map(v => v + (248 - v) * sn);
+      }
+      iv.data.set([c[0], c[1], c[2], 255], o);
+      idm.data.set(h <= 1 ? [86, 128, 159, 255] : [c[0] * .4 + 128, c[1] * .4 + 134, c[2] * .4 + 140, 255], o);
+    }
+    a.putImageData(idm, 0, 0); b.putImageData(iv, 0, 0);
+    const ring = r => { a.beginPath(); r.forEach(([lo, la], i) => { const X = (lo - DEM.lon0) / (DEM.lon1 - DEM.lon0) * TWt, Yy = (DEM.lat1 - la) / (DEM.lat1 - DEM.lat0) * THt; i ? a.lineTo(X, Yy) : a.moveTo(X, Yy); }); a.closePath(); };
+    a.save(); a.beginPath();
+    for (const r of DEM.rings) r.forEach(([lo, la], i) => { const X = (lo - DEM.lon0) / (DEM.lon1 - DEM.lon0) * TWt, Yy = (DEM.lat1 - la) / (DEM.lat1 - DEM.lat0) * THt; i ? a.lineTo(X, Yy) : a.moveTo(X, Yy); });
+    a.clip(); a.drawImage(cvB, 0, 0); a.restore();
+    a.strokeStyle = 'rgba(255,255,255,.9)'; a.lineWidth = 2.5; a.lineJoin = 'round';
+    for (const r of DEM.rings) { ring(r); a.stroke(); }
+    const tx = new THREE.CanvasTexture(cvA); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    const geo = new THREE.PlaneGeometry(Wk, Dk, Cc - 1, Rr - 1); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let k = 0; k < Cc * Rr; k++) pos.setY(k, DEM.g[k] * DEM.step / 1000 * EXT);
+    geo.computeVertexNormals();
+    s3.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tx, roughness: 1 })));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x56809f).convertSRGBToLinear(), roughness: 1 }));
+    sea.position.y = -.4; s3.add(sea);
+    s3.add(new THREE.HemisphereLight(0xe4eeff, 0x6f6a60, .75));
+    const sunT = new THREE.DirectionalLight(0xfff4e6, 1.9); sunT.position.set(-900, 700, -500); s3.add(sunT);
+
+    // resort pins
+    const cBlue0 = new THREE.Color(0xa9d6ff), cBlue1 = new THREE.Color(0x1c47c4);
+    for (const r of window.TR_RES || []) {
+      const [x, z] = trXZ(r.lat, r.lon), y = trH(r.lat, r.lon) / 1000 * EXT, me = r.s === cfg.slug;
+      const col = me ? new THREE.Color(0xd6246e) : r.cm == null ? new THREE.Color(0x8a96a8) : cBlue0.clone().lerp(cBlue1, Math.min(1, r.cm / 150));
+      const hgt = 14 + Math.sqrt(r.km) * 3.5, rad = 4 + Math.sqrt(r.km) * .55;
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: .35, emissive: col, emissiveIntensity: .25 });
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, hgt, 6), mat); stick.position.set(x, y + hgt / 2, z);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(rad, 18, 12), mat); head.position.set(x, y + hgt + rad * .7, z);
+      s3.add(stick, head);
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'trl' + (me ? ' me' : '');
+      el.innerHTML = `<b>${esc(r.n)}</b>` + (r.cm != null ? `<span>${r.cm} cm</span>` : '');
+      trLabels.appendChild(el);
+      const pin = { r, x, y, z, top: y + hgt + rad * 1.8, head, stick, el, me };
+      head.userData.pin = pin; el.addEventListener('click', () => dive(pin));
+      TR.pins.push(pin);
+      if (me) {
+        TR.ring = new THREE.Mesh(new THREE.RingGeometry(7, 9.5, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd6246e, transparent: true, depthWrite: false }));
+        TR.ring.position.set(x, y + 1.5, z); s3.add(TR.ring);
+      }
+    }
+    TR.pins.sort((p, q) => (q.me - p.me) || (q.r.km - p.r.km));
+    for (const [n, la, lo] of CITIES) {
+      const el = document.createElement('div'); el.className = 'trc'; el.textContent = n; trLabels.appendChild(el);
+      const [x, z] = trXZ(la, lo); TR.marks.push({ el, x, z, top: trH(la, lo) / 1000 * EXT + 2 });
+    }
+    Object.assign(TR, { scene: s3, cam, ctl });
+    resize();
+  }
+
+  function orbitTween(t1, r1, ph1, th1, ms, done, fade) {
+    sph.setFromVector3(TR.cam.position.clone().sub(TR.ctl.target));
+    let d = th1 == null ? 0 : th1 - sph.theta; d = Math.atan2(Math.sin(d), Math.cos(d));
+    return { t0: TR.ctl.target.clone(), t1, r0: sph.radius, r1, ph0: sph.phi, ph1: ph1 == null ? sph.phi : ph1, th0: sph.theta, th1: sph.theta + d, s: performance.now(), ms: reduce ? 1 : ms, done, fade };
+  }
+  function stepTween(now_) {
+    const w = TR.tw, k = Math.min(1, (now_ - w.s) / w.ms), e = ease(k);
+    TR.ctl.target.lerpVectors(w.t0, w.t1, w.fade === 'in' ? Math.min(1, e * 1.4) : e);
+    sph.set(w.r0 * Math.pow(w.r1 / w.r0, e), w.ph0 + (w.ph1 - w.ph0) * e, w.th0 + (w.th1 - w.th0) * e);
+    TR.cam.position.setFromSpherical(sph).add(TR.ctl.target); TR.cam.lookAt(TR.ctl.target);
+    if (w.fade === 'out') setClouds(1 - k * 2.4); else if (w.fade === 'in') setClouds((k - .55) / .4);
+    if (k >= 1) { TR.tw = null; TR.ctl.update(); w.done?.(); }
+  }
+  const overview = () => {
+    const narrow = camera.aspect < 1;
+    // the info panel is hidden in this view, so Turkey sits in the middle of the screen
+    return [new THREE.Vector3(narrow ? 120 : 60, 0, narrow ? 80 : 60), narrow ? 2300 : 1400, .78, 0];
+  };
+  async function enterTurkey(fromAbove) {
+    if (TR.mode !== 'resort' || TR.busy) return;
+    TR.busy = true; stopRide(); select(null); tween = null; setClouds(1);
+    try { await Promise.all([loadScript('../data/turkiye.js'), loadScript(`../data/merkezler.js?h=${Math.floor(Date.now() / 36e5)}`)]); }
+    catch (e) { TR.busy = false; views.below(); toast('Türkiye haritası yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'); return; }
+    if (!TR.scene) buildTurkey();
+    const meP = TR.pins.find(p => p.me);
+    const [mx, mz] = meP ? [meP.x, meP.z] : trXZ(cfg.lat, cfg.lon), my = meP ? meP.y : 0;
+    const th = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    TR.ctl.target.set(mx, my, mz);
+    TR.cam.position.copy(TR.ctl.target).add(new THREE.Vector3().setFromSphericalCoords(fromAbove ? 2600 : 34, .95, th));
+    TR.mode = 'tr'; controls.enabled = false; TR.ctl.enabled = true; document.body.classList.add('trmode');
+    $('labels').style.display = 'none'; trLabels.style.display = ''; hud.hidden = false; $('v-tr').classList.add('on');
+    snow.visible = false; tip.style.display = 'none';
+    const [t1, r1, ph1, th1] = overview();
+    TR.tw = orbitTween(t1, r1, ph1, th1, fromAbove ? 1800 : 3000, null, 'out');
+    TR.busy = false;
+  }
+  function dive(pin) {
+    if (TR.tw?.dive) return;
+    pin.head.visible = pin.stick.visible = false;  // don't fly through our own marker
+    setTimeout(() => { pin.head.visible = pin.stick.visible = true; }, 4000);
+    TR.tw = orbitTween(new THREE.Vector3(pin.x, pin.y, pin.z), 26, .95, null, 2200,
+      () => pin.me ? exitTurkey() : (location.href = pageUrl(pin.r.s) + '#ustten'), 'in');
+    TR.tw.dive = true;
+  }
+  function exitTurkey() {
+    sph.setFromVector3(TR.cam.position.clone().sub(TR.ctl.target));
+    TR.mode = 'resort'; TR.ctl.enabled = false; controls.enabled = true; document.body.classList.remove('trmode');
+    hud.hidden = true; trLabels.style.display = 'none'; $('labels').style.display = ''; $('v-tr').classList.remove('on');
+    descend(sph.theta);
+  }
+  // Start high above the resort, inside the clouds, and come down to the default view.
+  function descend(th) {
+    const [p1, t1] = view(1, innerWidth < 720 ? 1.35 : 1.05, innerWidth < 720 ? .62 : .5);
+    const s1 = new THREE.Spherical().setFromVector3(p1.clone().sub(t1));
+    if (th == null) th = s1.theta;
+    camera.position.copy(t1).add(new THREE.Vector3().setFromSphericalCoords(FAR * .95, .9, th));
+    controls.target.copy(t1); controls.update();
+    flyTo(t1.clone().add(new THREE.Vector3().setFromSphericalCoords(s1.radius, s1.phi, th)), t1, 2800);
+  }
+  function toast(msg) {
+    const t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'alert'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
+  }
+  // mobile: the info sheet can shrink to give the map more room
+  const sheet = $('sheet');
+  sheet?.addEventListener('click', () => {
+    const min = $('panel').classList.toggle('min');
+    sheet.textContent = min ? 'Bilgileri göster' : 'Haritayı büyüt';
+    sheet.setAttribute('aria-expanded', String(!min));
+  });
+  hud.querySelector('button').addEventListener('click', () => { const p = TR.pins.find(q => q.me); if (p) dive(p); });
+  $('v-tr').addEventListener('click', () => {
+    if (TR.mode === 'tr') { const p = TR.pins.find(q => q.me); if (p) dive(p); return; }
+    stopRide();
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    flyTo(controls.target.clone().add(dir.multiplyScalar(FAR)), controls.target.clone(), 1600);
+    tween.out = true;
+  });
+  function trPick(ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, TR.cam);
+    const hit = ray.intersectObjects(TR.pins.map(p => p.head))[0];
+    if (hit) dive(hit.object.userData.pin);
+  }
+  function placeTrLabels() {
+    const w = host.clientWidth, h = host.clientHeight, taken = [];
+    for (const L of [...TR.pins, ...TR.marks]) {
+      v3.set(L.x, L.top, L.z).project(TR.cam);
+      const vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+      if (!vis) { L.el.style.display = 'none'; continue; }
+      L.el.style.display = '';
+      const x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h, lw = L.w || (L.w = L.el.offsetWidth || 80);
+      if (taken.some(q => Math.abs(q[0] - x) < (q[2] + lw) / 2 + 3 && Math.abs(q[1] - y) < 24)) { L.el.style.display = 'none'; continue; }
+      taken.push([x, y, lw]);
+      L.el.style.left = x + 'px'; L.el.style.top = y + 'px';
+    }
+  }
+  function turkeyFrame(now_) {
+    if (TR.tw) stepTween(now_);
+    else {
+      TR.ctl.update();
+      // zooming all the way in near a pin dives into it
+      if (TR.cam.position.distanceTo(TR.ctl.target) < 34) {
+        const t = TR.ctl.target, near = TR.pins.reduce((b, p) => Math.hypot(p.x - t.x, p.z - t.z) < Math.hypot(b.x - t.x, b.z - t.z) ? p : b, TR.pins[0]);
+        if (near && Math.hypot(near.x - t.x, near.z - t.z) < 60) dive(near);
+      }
+    }
+    if (TR.ring) { const k = (now_ / 1600) % 1; TR.ring.scale.setScalar(1 + k * 2.2); TR.ring.material.opacity = .9 * (1 - k); }
+    const az = Math.atan2(TR.cam.position.x - TR.ctl.target.x, TR.cam.position.z - TR.ctl.target.z);
+    $('needle').style.transform = `rotate(${az}rad)`;
+    placeTrLabels();
+    renderer.render(TR.scene, TR.cam);
+  }
+
+  // ---------- loop ----------
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h); camera.aspect = w / h;
+    camera.fov = w < 720 ? 55 : 42; camera.updateProjectionMatrix();
+    if (TR.cam) { TR.cam.aspect = w / h; TR.cam.fov = camera.fov; TR.cam.updateProjectionMatrix(); }
+  }
+  const ro = new ResizeObserver(resize); ro.observe(host);
+  shapeTerrain(); buildLifts(); setSun(); resize();
+  const [p0, t0] = view(1, innerWidth < 720 ? 1.35 : 1.05, innerWidth < 720 ? .62 : .5);
+  camera.position.copy(p0); controls.target.copy(t0); controls.update();
+
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  let last = performance.now();
+  function frame(now_) {
+    const dt = Math.min(.05, (now_ - last) / 1000); last = now_;
+    if (TR.mode === 'tr') { turkeyFrame(now_); requestAnimationFrame(frame); return; }
+    if (tween) {
+      const k = Math.min(1, tween.ms ? (now_ - tween.s) / tween.ms : 1), e = ease(k);
+      camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
+      if (k >= 1) { const out = tween.out; tween = null; if (out) enterTurkey(); }
+    }
+    if (ride) {
+      const k = Math.min(1, (now_ - ride.s) / ride.ms);
+      const p = ride.curve.getPointAt(k), a = ride.curve.getPointAt(Math.min(1, k + .03));
+      camera.position.set(p.x, p.y - 4, p.z);
+      if (k < .999) camera.lookAt(a.x, a.y - 30 - 60 * (1 - k), a.z);
+      if (k >= 1) stopRide();
+    } else {
+      controls.autoRotate = st.spin && !tween;
+      controls.update();
+      // pulling back: clouds thicken, then the Turkey view takes over
+      if (!TR.busy) {
+        const d = camera.position.distanceTo(controls.target);
+        setClouds(((d - FADE0) / (FAR - FADE0)) ** 1.4);
+        if (d >= FAR * .985 && !tween) enterTurkey();
+      }
+    }
+    moveMovers(reduce ? 0 : dt);
+    snow.visible = st.snow;
+    if (st.snow) {
+      snow.position.copy(camera.position);
+      for (let i = 0; i < SN; i++) {
+        let y = sp[i * 3 + 1] - 40 * dt * (0.7 + (i % 7) / 10);
+        sp[i * 3] += Math.sin(now_ / 1500 + i) * 6 * dt;
+        if (y < -SB) y += SB * 2;
+        sp[i * 3 + 1] = y;
+      }
+      sGeo.attributes.position.needsUpdate = true;
+    }
+    if (hoverEv && !ride) {
+      const f = pick(hoverEv);
+      tip.style.display = f ? 'block' : 'none';
+      if (f) { tip.textContent = brief(f); tip.style.left = hoverEv.clientX + 14 + 'px'; tip.style.top = hoverEv.clientY + 14 + 'px'; }
+      renderer.domElement.style.cursor = f ? 'pointer' : '';
+      hoverEv = null;
+    }
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    $('needle').style.transform = `rotate(${az}rad)`;
+    placeLabels();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  $('load').style.display = 'none';
+  if (arrival === 'ustten') descend();
+  else if (arrival === 'turkiye') enterTurkey(true);
+  requestAnimationFrame(frame);
+}
+
+const boot = () => (window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}));
+// the panel paints first; the 3D work starts on the next task (not tied to frames, which stop in background tabs)
+setTimeout(boot);
+}
