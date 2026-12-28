@@ -1213,7 +1213,7 @@ async function build(terrain, feats, treeGrid) {
   $('load').style.display = 'none';
   if (OG) {
     const card = document.createElement('div'); card.id = 'ogcard';
-    const cm = document.querySelector('.snow .cm b')?.textContent;
+    const cm = document.querySelector('.snow .cm b')?.textContent.replace(/[^0-9]/g, '');
     card.innerHTML = arrival === 'turkiye'
       ? `<b>Türkiye'nin kayak merkezleri</b><span>${(window.TR_RES || []).length || 24} merkez · 3D pist haritaları · güncel kar</span>`
       : `<b>${esc(cfg.name)}</b><span>3D pist haritası${cm ? ` · ${esc(cm)} cm kar` : ''}</span>`;

@@ -230,3 +230,18 @@ header.top #theme{top:14px;right:16px;background:rgba(255,255,255,.12);border-co
 #ogcard{position:fixed;left:40px;bottom:36px;z-index:9;background:rgba(255,255,255,.94);color:#0f1a2a;border-radius:18px;padding:18px 26px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25);border-left:8px solid #d6246e}
 #ogcard b{display:block;font:700 64px/1 "Barlow Condensed",sans-serif}
 #ogcard span{display:block;margin-top:6px;font:600 26px/1.2 Barlow,sans-serif;color:#4b5a6e}
+/* summit / base forecast */
+.mtn{margin-top:14px}
+.mtn h2{font-size:20px;margin-bottom:6px}
+.mtn table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.mtn th,.mtn td{padding:6px 4px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.mtn thead th{font-weight:600;border-top:0}
+.mtn tbody th{font-weight:700;width:64px}
+.mtn tbody th small{display:block;font-weight:500;color:var(--mute)}
+.mtn td span{display:block}
+.mtn .s{font-weight:700;color:light-dark(#1546a0,#9cc3ff)}
+.mtn .s.none{font-weight:500;color:var(--mute)}
+.mtn .w{color:var(--mute)}.mtn .w.hi{color:light-dark(#9a3b00,#ffb37a);font-weight:600}
+.mtn .warn{margin-top:6px;font-weight:600;color:light-dark(#9a3b00,#ffb37a);font-size:14px}
+.mtn .src{margin-top:6px;color:var(--mute);font-size:12px}
+.home .alarm{margin-top:4px}.home .alarm b{color:#ffd23f}

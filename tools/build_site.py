@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from resorts import RESORTS, SITE_URL, SITE_NAME, BOOKING_AID  # noqa: E402
+from resorts import RESORTS, SITE_URL, SITE_NAME, BOOKING_AID, GOATCOUNTER, GOOGLE_SITE_VERIFICATION  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -96,6 +96,44 @@ def snow_block(c):
     return f'<section class="snow" aria-label="Kar ve hava">{head}<div class="fc">{days}</div></section>'
 
 
+FC = json.loads((ROOT / "data" / "forecast.json").read_text()) if (ROOT / "data" / "forecast.json").exists() else {"r": {}}
+
+
+def mountain_block(slug):
+    """Summit and base forecast for the next three days (tools/build_forecast.py, MET Norway)."""
+    f = FC["r"].get(slug)
+    if not f:
+        return ""
+    top, base = f["top"], f["base"]
+    head = "".join(f'<th scope="col">{day_name(x["d"])}</th>' for x in top[1])
+
+    def cells(days):
+        out = []
+        for x in days:
+            sn = f'<span class="s">{x["sn"]} cm kar</span>' if x["sn"] >= 1 else '<span class="s none">kar yok</span>'
+            w = f'<span class="w{" hi" if x["w"] >= 45 else ""}">rüzgâr {x["w"]} km/sa</span>' if x["w"] >= 25 else ""
+            out.append(f'<td><span class="t">{deg(x["lo"])} / {deg(x["hi"])}</span>{sn}{w}</td>')
+        return "".join(out)
+    windy = any(x["w"] >= 45 for x in top[1])
+    return (f'<section class="mtn" aria-labelledby="mtnh"><h2 id="mtnh">Zirve ve etek tahmini</h2>'
+            f'<table><thead><tr><td></td>{head}</tr></thead><tbody>'
+            f'<tr><th scope="row">Zirve<small>{nf(top[0])} m</small></th>{cells(top[1])}</tr>'
+            f'<tr><th scope="row">Etek<small>{nf(base[0])} m</small></th>{cells(base[1])}</tr></tbody></table>'
+            + ('<p class="warn">Zirvede kuvvetli rüzgâr bekleniyor; üst liftler kapanabilir.</p>' if windy else '')
+            + f'<p class="src">Yeni kar ve sıcaklık tahmini: MET Norway, {E(tr_time(FC["fetched"]))}</p></section>')
+
+
+def snow_alarm():
+    """The resorts with the most new snow forecast for the next three days, at the summit."""
+    tot = sorted(((sum(x["sn"] for x in v["top"][1]), k) for k, v in FC["r"].items() if k in SUM), reverse=True)
+    tot = [(cm, k) for cm, k in tot if cm >= 5][:3]
+    if not tot:
+        return ""
+    names = {r["slug"]: r["name"] for r in RESORTS}
+    items = ", ".join(f'<a href="{k}/">{E(names[k])}</a> {cm} cm' for cm, k in tot)
+    return f'<p class="teaser alarm"><b>Kar alarmı:</b> önümüzdeki 3 günde en çok yeni kar {items}.</p>'
+
+
 def nf(x, d=0):
     s = f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s
@@ -116,7 +154,24 @@ paint();(document.getElementById('panel')||document.querySelector('header.top')|
 </script>"""
 
 
+def og_image(canonical):
+    """Share picture for a page: its own og/<slug>.jpg, else the home picture."""
+    slug = canonical[len(SITE_URL):].strip("/")
+    name = slug if slug and (SITE / "og" / f"{slug}.jpg").exists() else "home"
+    return f"{SITE_URL}/og/{name}.jpg"
+
+
+def tracking():
+    out = ""
+    if GOOGLE_SITE_VERIFICATION:
+        out += f'<meta name="google-site-verification" content="{E(GOOGLE_SITE_VERIFICATION)}">\n'
+    if GOATCOUNTER:  # cookieless, no consent banner needed
+        out += f'<script data-goatcounter="https://{E(GOATCOUNTER)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
+    return out
+
+
 def head(title, desc, canonical, extra=""):
+    img = og_image(canonical)
     return f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -127,8 +182,10 @@ def head(title, desc, canonical, extra=""):
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{E(canonical)}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(title)}">
-<meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:locale" content="tr_TR">
-<meta name="theme-color" content="#123c8c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d2350" media="(prefers-color-scheme: dark)">
+<meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{E(canonical)}"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="{E(SITE_NAME)}">
+<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{E(title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}">
+{tracking()}<meta name="theme-color" content="#123c8c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d2350" media="(prefers-color-scheme: dark)">
 {THEME}
 <link rel="icon" href="{'../' if canonical.rstrip('/') != SITE_URL else ''}assets/favicon.svg" type="image/svg+xml">
 {FONTS}
@@ -238,6 +295,7 @@ def resort_page(r, s, all_r):
   <p class="how"><span class="d">Sürükleyerek kaydırın, sağ tık ya da Ctrl ile sürükleyerek döndürün; tekerlekle imlecin olduğu yere yakınlaşın. Bir piste veya lifte tıklayın.</span><span class="t">Tek parmakla kaydırın, iki parmakla yakınlaşın ve döndürün. Bir piste veya lifte dokunun.</span></p>
   <div class="figs">{figs_html}</div>
   {snow_block(SNOW_BY.get(slug))}
+  {mountain_block(slug)}
   <h2>Zorluğa göre pistler</h2>
   {bars}
   <div class="key" aria-label="Haritadaki etiketler"><span class="lf">Lift</span><span class="ps novice">Yeşil</span><span class="ps easy">Mavi</span><span class="ps intermediate">Kırmızı</span><span class="ps advanced">Siyah</span><span class="ht">Otel</span></div>
@@ -352,6 +410,7 @@ def home(all_r):
   <h1>{E(SITE_NAME)}</h1>
   <p>Türkiye'deki {len(live)} kayak merkezi, gerçek arazi üzerinde 3D: {total_l} lift ve yaklaşık {nf(total_km)} km haritalanmış pist. Bir merkeze tıklayın, pistleri ve liftleri dağın üzerinde görün.</p>
   {snow_teaser()}
+  {snow_alarm()}
   <p class="ctas"><a class="btn fly" href="palandoken/#turkiye">Tüm merkezleri 3D Türkiye haritasında gez</a>
   <button type="button" id="locate" class="btn ghost">Konumuma göre öner</button></p>
 </header>

@@ -26,6 +26,9 @@ jobs:
       - name: Kar verisi (MGM)
         run: python3 tools/build_snow.py
         continue-on-error: true
+      - name: Zirve ve etek tahmini (MET Norway)
+        run: python3 tools/build_forecast.py
+        continue-on-error: true
       - name: Sayfalar
         run: python3 tools/build_site.py
       # terrain.json and features.json are only inputs to build_site.py; the pages read data.js

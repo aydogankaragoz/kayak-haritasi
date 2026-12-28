@@ -43,3 +43,5 @@ KCM GZP EDO CKZ TEQ""".split())
 SITE_URL = "https://aydogankaragoz.github.io/kayak-haritasi"  # change to the own domain once bought
 SITE_NAME = "Türkiye Kayak Haritası"
 BOOKING_AID = ""
+GOATCOUNTER = ""  # GoatCounter site code, e.g. "skiturk" -> skiturk.goatcounter.com
+GOOGLE_SITE_VERIFICATION = ""  # Search Console HTML-tag verification code
