@@ -231,6 +231,7 @@ def resort_page(r, s, all_r):
     <button id="v-summit" type="button">Zirveden</button>
     <button id="v-map" type="button">Harita</button>
     <button id="v-ride" type="button">Liftle çık</button>
+    <button id="v-me" type="button">Konumum</button>
     <button id="v-tr" type="button">Türkiye'ye uzaklaş</button>
   </div>
   <details>
@@ -363,9 +364,11 @@ def home(all_r):
   <h1>{E(SITE_NAME)}</h1>
   <p>Türkiye'deki {len(live)} kayak merkezi, gerçek arazi üzerinde 3D: {total_l} lift ve yaklaşık {nf(total_km)} km haritalanmış pist. Bir merkeze tıklayın, pistleri ve liftleri dağın üzerinde görün.</p>
   {snow_teaser()}
-  <p><a class="btn fly" href="palandoken/#turkiye">Tüm merkezleri 3D Türkiye haritasında gez</a></p>
+  <p class="ctas"><a class="btn fly" href="palandoken/#turkiye">Tüm merkezleri 3D Türkiye haritasında gez</a>
+  <button type="button" id="locate" class="btn ghost">Konumuma göre öner</button></p>
 </header>
 <main>
+<section id="near" class="band near" hidden aria-live="polite" aria-label="Konumunuza göre öneriler"></section>
 <section class="band map" aria-label="Harita">{svg}<p class="cap">Daire büyüklüğü haritalanmış pist uzunluğunu gösterir.</p></section>
 <section class="band reslist">
   <div class="tools">
@@ -381,6 +384,7 @@ def home(all_r):
 <footer class="band foot">
   <p>Veriler: pistler, liftler, oteller © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> (ODbL); kar kalınlığı ve tahmin {MGM}; yükselti AWS Terrain Tiles. Pist uzunlukları OpenStreetMap'te çizilen çizgilerden hesaplanır ve resmî rakamlardan farklı olabilir. Bağımsız bir sitedir; kayak merkezi işletmeleriyle bağlantısı yoktur. Son güncelleme: {date.today().strftime('%d.%m.%Y')}.</p>
 </footer>
+<script defer src="assets/konum.js"></script>
 <script>
 {{
 const $ = id => document.getElementById(id);
@@ -461,7 +465,7 @@ def _ver(name):
 
 def page(p, text):
     # content hash on asset URLs, so a new deploy is never mixed with a cached stylesheet or viewer
-    for name in ("style.css", "viewer.js"):
+    for name in ("style.css", "viewer.js", "konum.js"):
         text = text.replace(f'assets/{name}"', f'assets/{name}?v={_ver(name)}"')
     p.write_text(text.replace("</body>", FILEFIX + "</body>"))
 
@@ -476,9 +480,19 @@ def data_js(slug):
 
 def resorts_js(live):
     """Pins of the zoomed-out Turkey view: every resort with its snow depth."""
+    def frame(slug):
+        """Centre and half-diagonal (m) of the resort's 3D map, for 'are you at this resort?'."""
+        with open(SITE / "data" / slug / "terrain.json") as f:
+            m = json.loads(f.readline().lstrip("[").rstrip().rstrip(","))
+        return round(math.hypot(m["w"], m["d"]) / 2)
+
     out = [{"s": r["slug"], "n": r["name"], "il": r["il"], "lat": r["c"][0], "lon": r["c"][1], "km": SUM[r["slug"]]["km"],
+            "fl": SUM[r["slug"]]["ll"], "fr": frame(r["slug"]),
+            "ap": [SUM[r["slug"]]["airports"][0]["iata"], SUM[r["slug"]]["airports"][0]["km"]] if SUM[r["slug"]]["airports"] else None,
             "top": SUM[r["slug"]]["top"], "cm": (SNOW_BY.get(r["slug"]) or {}).get("cm")} for r in live]
-    (SITE / "data" / "merkezler.js").write_text("window.TR_RES=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    air = json.loads((ROOT / "data" / "airports.json").read_text())
+    (SITE / "data" / "merkezler.js").write_text("window.TR_RES=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
+                                                + "window.TR_AIR=" + json.dumps(air, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
 def main():

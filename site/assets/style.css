@@ -192,3 +192,27 @@ aside .foot{color:var(--mute);font-size:13px;margin-top:16px}
 @media(prefers-reduced-motion:reduce){aside,summary::after,.home .map circle.pin{transition:none}}
 @media (max-width:720px){#trhud{top:8px;left:8px;right:68px;transform:none;padding:6px 6px 6px 10px}#trhud p span{display:none}}
 .home .btn.fly{margin-top:6px}
+/* location suggestions (home) */
+.ctas{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);font:600 16px Barlow,sans-serif;cursor:pointer}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.ghost:disabled{opacity:.7;cursor:progress}
+.near{max-width:1240px;margin:0 auto;box-sizing:content-box;padding-bottom:8px}
+.near h2{font-size:26px;margin:8px 0 10px}
+.near p{max-width:60ch;margin-bottom:8px}
+.near .ctas .btn{color:#fff}
+.near-list{list-style:none;margin:0 0 14px;padding:0}
+.near-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm cm rt" "mt mt mt";gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.near-list a:first-child{grid-area:nm;text-decoration:none;font:700 24px/1.1 "Barlow Condensed",sans-serif;padding:6px 0}
+.near-list a:first-child:hover{color:var(--acc-ink)}
+.near-list li>span:not(.cm){grid-area:mt;color:var(--mute);font-size:15px}
+.near-list .cm{grid-area:cm;font-weight:600;color:light-dark(#1546a0,#9cc3ff);white-space:nowrap}
+.near-list .cm.none{color:var(--mute);font-weight:500}
+.near-list .route{grid-area:rt;color:var(--acc-ink);font-weight:600;font-size:15px;padding:10px 0;white-space:nowrap}
+.privacy{font-size:14px;color:var(--mute)}
+/* my location (resort page) */
+#mehud{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;max-width:min(560px,calc(100% - 32px));background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;padding:10px 44px 10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:15px;line-height:1.35}
+#mehud b{color:#1a73e8}
+#mehud button{position:absolute;top:4px;right:4px;width:36px;min-height:36px;padding:0;background:none;border:0;font-size:20px;color:var(--mute)}
+@media(min-width:721px){#mehud{left:calc(50% + 188px)}}
+@media(max-width:720px){#mehud{left:12px;right:12px;transform:none;max-width:none;bottom:calc(46% + 12px)}aside.min~#mehud{bottom:calc(22% + 12px)}}

@@ -813,6 +813,76 @@ async function build(terrain, feats) {
     renderer.render(TR.scene, TR.cam);
   }
 
+  // ---------- my location ----------
+  // Live position from the device, shown as a blue dot with the nearest lift and
+  // piste. It is used only in this page and never sent anywhere.
+  const MY_ = 111132, MX_ = 111320 * Math.cos(meta.lat * Math.PI / 180);
+  const meGroup = new THREE.Group(); meGroup.visible = false; scene.add(meGroup);
+  const onTop = (geo, color, order, extra = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, ...extra })); m.renderOrder = order; return m; };
+  const meHalo = onTop(new THREE.SphereGeometry(13, 20, 14), 0xffffff, 20);
+  const meDot = onTop(new THREE.SphereGeometry(9, 20, 14), 0x1a73e8, 21);
+  const mePulse = onTop(new THREE.RingGeometry(.8, 1, 48).rotateX(-Math.PI / 2), 0x1a73e8, 19, { side: THREE.DoubleSide });
+  const meBeam = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 140, 8).translate(0, 70, 0), new THREE.MeshBasicMaterial({ color: 0x1a73e8, transparent: true, opacity: .5 }));
+  meGroup.add(meBeam, meHalo, meDot, mePulse);
+  const mehud = document.createElement('div'); mehud.id = 'mehud'; mehud.hidden = true; mehud.setAttribute('role', 'status');
+  $('panel').after(mehud);
+  let watch = null, me = null, firstFix = true;
+  const meters = d => d < 1000 ? `${Math.max(10, Math.round(d / 10) * 10)} m` : `${km(d)} km`;
+  function nearestTo(x, z) {
+    let lift = null, ld = Infinity, end = '', pis = null, pd = Infinity;
+    for (const l of lifts) {
+      if (l.s !== 'open') continue;
+      const lowFirst = l.e[0] <= l.e[l.e.length - 1];
+      for (const [q, bottom] of [[l.p[0], lowFirst], [l.p[l.p.length - 1], !lowFirst]]) {
+        const d = Math.hypot(q[0] - x, q[1] - z);
+        if (d < ld) { ld = d; lift = l; end = bottom ? 'alt istasyonu' : 'üst istasyonu'; }
+      }
+    }
+    for (const p of pistes) { const d = segDist(x, z, p.p); if (d < pd) { pd = d; pis = p; } }
+    return { lift, ld, end, pis, pd };
+  }
+  function onPos(p) {
+    const { latitude: la, longitude: lo, accuracy: acc } = p.coords;
+    const x = (lo - meta.lon) * MX_, z = (meta.lat - la) * MY_;
+    if (Math.max(Math.abs(x) - W / 2, Math.abs(z) - D / 2) > 300) {
+      stopLocate();
+      toast(`Bu haritanın dışındasınız: ${cfg.name || 'merkez'} kuş uçuşu ${fmt(Math.hypot(x, z) / 1000)} km uzakta. Size yakın merkezler için ana sayfadaki “Konumuma göre öner”i kullanın.`);
+      return;
+    }
+    me = { x: Math.max(-W / 2, Math.min(W / 2, x)), z: Math.max(-D / 2, Math.min(D / 2, z)), acc };
+    meGroup.visible = true;
+    const n = nearestTo(me.x, me.z);
+    mehud.innerHTML = `<button type="button" aria-label="Konumu kapat">×</button><b>Buradasınız</b> · ${fmt(hAt(me.x, me.z))} m yükseklik · ±${meters(acc)} doğruluk`
+      + (n.lift ? `<br>En yakın lift: ${esc(n.lift.n || LIFT[n.lift.k])} ${n.end}, ${meters(n.ld)}` : '')
+      + (n.pis && n.pd < 400 ? `<br>${n.pd < 40 ? 'Pist' : 'En yakın pist'}: ${esc(title(n.pis))} (${DIFF[n.pis.d].name.toLowerCase()})${n.pd < 40 ? '' : ', ' + meters(n.pd)}` : '');
+    mehud.querySelector('button').onclick = stopLocate;
+    mehud.hidden = false;
+    if (firstFix) { firstFix = false; stopRide(); flyToFeatures([{ p: [[me.x - 300, me.z - 300], [me.x + 300, me.z + 300]] }]); }
+  }
+  function startLocate() {
+    if (!navigator.geolocation) { toast('Tarayıcınız konum paylaşmayı desteklemiyor.'); return; }
+    firstFix = true; $('v-me').classList.add('on'); $('v-me').textContent = 'Konumu kapat';
+    mehud.innerHTML = '<b>Konum alınıyor…</b> Konumunuz yalnızca bu sayfada kullanılır, hiçbir yere gönderilmez.'; mehud.hidden = false;
+    watch = navigator.geolocation.watchPosition(onPos, e => {
+      stopLocate();
+      toast(e.code === 1 ? 'Konum izni verilmedi. Tarayıcının adres çubuğundaki konum simgesinden izin verip yeniden deneyin.'
+        : 'Konumunuz alınamadı. Konum servislerinin açık olduğundan emin olup yeniden deneyin.');
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  }
+  function stopLocate() {
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    watch = null; me = null; meGroup.visible = false; mehud.hidden = true;
+    $('v-me').classList.remove('on'); $('v-me').textContent = 'Konumum';
+  }
+  $('v-me').addEventListener('click', () => (watch != null ? stopLocate() : startLocate()));
+  function placeMe(now_) {
+    const k = (now_ / 1800) % 1, s = Math.max(.6, camera.position.distanceTo(meGroup.position) / 700);
+    meGroup.position.set(me.x, Y(hAt(me.x, me.z)), me.z);
+    meDot.position.y = meHalo.position.y = 140 * s;
+    meDot.scale.setScalar(s); meHalo.scale.setScalar(s); meBeam.scale.set(s, s, s);
+    mePulse.position.y = 2; mePulse.scale.setScalar(Math.max(25, me.acc) * (.35 + .65 * k)); mePulse.material.opacity = .8 * (1 - k);
+  }
+
   // ---------- loop ----------
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
@@ -852,6 +922,7 @@ async function build(terrain, feats) {
       }
     }
     moveMovers(reduce ? 0 : dt);
+    if (me) placeMe(reduce ? 0 : now_);
     snow.visible = st.snow;
     if (st.snow) {
       snow.position.copy(camera.position);
@@ -879,6 +950,7 @@ async function build(terrain, feats) {
   $('load').style.display = 'none';
   if (arrival === 'ustten') descend();
   else if (arrival === 'turkiye') enterTurkey(true);
+  else if (arrival === 'konum') startLocate();
   requestAnimationFrame(frame);
 }
 
