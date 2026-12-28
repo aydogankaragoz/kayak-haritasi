@@ -8,6 +8,7 @@ Türkiye'deki kayak merkezlerinin gerçek arazi üzerinde 3D pist haritaları. S
 - `tools/build_data.py`: her merkez için OpenStreetMap (Overpass) ve yükselti karolarını indirir, `site/data/<merkez>/` altına `terrain.json` ve `features.json` yazar. İndirilenler `cache/` içinde saklanır.
 - `tools/build_snow.py`: Meteoroloji Genel Müdürlüğü'nden (MGM) kayak merkezlerinin güncel kar kalınlığını ve 5 günlük tahminini çeker, `data/snow.json` yazar.
 - `tools/build_turkey.py`: uzaklaşınca görünen 3D Türkiye haritasının kaba yükselti verisini (`site/data/turkiye.js`) üretir; bir kez çalıştırmak yeterli.
+- `tools/build_trees.py`: her merkezin orman örtüsünü ESA WorldCover 2021 (10 m, CC BY 4.0) uydu verisinden çıkarır (`site/data/<merkez>/trees.json`); haritadaki 3D çamlar buradan gelir. Bir kez çalıştırmak yeterli; GeoTIFF'ler `cache/worldcover/` altında tutulur.
 - `tools/build_site.py`: `site/` içine ana sayfayı, her merkezin sayfasını, `sitemap.xml` ve `robots.txt` dosyalarını üretir.
 - `overrides/<merkez>.json`: OSM'de ismi olmayan lift/pistlere elle bulunmuş isimler (şimdilik Palandöken).
 - `site/assets/viewer.js`, `site/assets/style.css`: 3D görüntüleyici ve ortak stil.

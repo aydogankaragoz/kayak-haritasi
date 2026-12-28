@@ -56,17 +56,28 @@ function setClouds(o) {
 function start(saved) {
   Object.assign(st, saved && typeof saved === 'object' ? saved : {});
   loadScript(`../data/${cfg.slug}/data.js`)
-    .then(() => { const d = window.KH[cfg.slug]; return build(d.t, d.f); })
+    .then(() => { const d = window.KH[cfg.slug]; return build(d.t, d.f, d.tr); })
     .catch(e => { $('loadmsg').textContent = 'Arazi yüklenemedi: ' + e.message; });
 }
 
-async function build(terrain, feats) {
+async function build(terrain, feats, treeGrid) {
   if (!window.THREE) { $('loadmsg').textContent = '3D kütüphanesi yüklenemedi.'; return; }
   const meta = terrain[0], G = terrain.slice(1);
   const W = meta.w, D = meta.d, C = meta.cols, R = meta.rows, SPAN = Math.max(W, D);
   const pistes = feats.filter(f => f.t === 'piste');
   const lifts = feats.filter(f => f.t === 'lift');
   const woods = feats.filter(f => f.t === 'wood').map(f => f.p);
+  // tree cover from ESA WorldCover (10 m cells), when the resort has it; OSM woods otherwise
+  let forest = null;
+  if (treeGrid) {
+    const bin = atob(treeGrid.b), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const bit = i => (bytes[i >> 3] >> (7 - (i & 7))) & 1;
+    forest = { ...treeGrid, bit, at(x, z) {
+      const c = Math.floor((x + W / 2) / this.res), r = Math.floor((z + D / 2) / this.res);
+      return c >= 0 && r >= 0 && c < this.cols && r < this.rows && bit(r * this.cols + c) === 1;
+    } };
+  }
   const seen = new Set();
   const points = feats.filter(f => f.t === 'point' && !(f.n && seen.has(f.n)) && (seen.add(f.n), true));
   let lo = Infinity, hi = -Infinity;
@@ -148,7 +159,24 @@ async function build(terrain, feats) {
   cx.putImageData(img, 0, 0);
   const T = p => [(p[0] + W / 2) * sx, (p[1] + D / 2) * sx];
   const path = pts => { cx.beginPath(); pts.forEach((p, i) => { const [a, b] = T(p); i ? cx.lineTo(a, b) : cx.moveTo(a, b); }); };
-  for (const w of woods) {
+  if (forest) {
+    // canopy tone from the grid, smoothed by scaling, then a dense stipple of crowns
+    const mc = document.createElement('canvas'); mc.width = forest.cols; mc.height = forest.rows;
+    const mx = mc.getContext('2d'), mi = mx.createImageData(forest.cols, forest.rows);
+    for (let i = 0, n = forest.cols * forest.rows; i < n; i++) if (forest.bit(i)) mi.data.set([52, 78, 62, 255], i * 4);
+    mx.putImageData(mi, 0, 0);
+    cx.save(); cx.globalAlpha = .5; cx.imageSmoothingEnabled = true; cx.drawImage(mc, 0, 0, forest.cols * forest.res * sx, forest.rows * forest.res * sx); cx.restore();
+    const step = Math.max(2, 5 * sx);
+    for (let y = 0; y < TH; y += step) {
+      if (performance.now() - slice > 10) { await yieldTask(); slice = performance.now(); }
+      for (let x = 0; x < TW; x += step) {
+        if (!forest.at(x / sx - W / 2, y / sx - D / 2) || hash(x, y) > .6) continue;
+        const k = hash(y, x); cx.fillStyle = k < .5 ? '#2a4536' : k < .8 ? '#365742' : '#dfe8ec';
+        cx.beginPath(); cx.arc(x + hash(y, x) * step, y + hash(x + 1, y) * step, (.35 + hash(y + 3, x) * .4) * step, 0, 7); cx.fill();
+      }
+    }
+  }
+  for (const w of forest ? [] : woods) {
     cx.save(); path(w); cx.closePath(); cx.clip();
     cx.fillStyle = 'rgba(70,96,80,.28)'; cx.fill();
     cx.fillStyle = '#2f4a3b';
@@ -514,7 +542,11 @@ async function build(terrain, feats) {
     let xs = 0, zs = 0, n = 0, topP = null, botP = null, tE = -1e9, bE = 1e9;
     for (const f of all) f.p.forEach((q, i) => { xs += q[0]; zs += q[1]; n++; if (f.e[i] > tE) { tE = f.e[i]; topP = q; } if (f.e[i] < bE) { bE = f.e[i]; botP = q; } });
     const dx = botP[0] - topP[0], dz = botP[1] - topP[1], l = Math.hypot(dx, dz) || 1;
-    return { c: [xs / n, zs / n], dir: [dx / l, dz / l] };
+    // how far the ski area itself reaches, so a big map frame (Sarıkamış's forest) doesn't push the default view out
+    // (open lifts and pistes only, ignoring the farthest tenth: old lifts and stray ways)
+    const ds = [...lifts.filter(l => l.s === 'open'), ...pistes].flatMap(f => f.p.map(q => Math.hypot(q[0] - xs / n, q[1] - zs / n))).sort((a, b) => a - b);
+    const ext = ds[Math.floor(ds.length * .9)] || SPAN / 2;
+    return { c: [xs / n, zs / n], dir: [dx / l, dz / l], span: Math.min(SPAN, Math.max(SPAN * .45, ext * 2.4)) };
   })();
   function flyTo(pos, target, ms = 1400) {
     if (reduce) ms = 0;
@@ -531,9 +563,9 @@ async function build(terrain, feats) {
     flyTo(tgt.clone().add(dir.multiplyScalar(dist)).setY(tgt.y + dist * .55), tgt);
   }
   const view = (sign, dist, h) => {
-    const [cx_, cz] = target0.c, [dx, dz] = target0.dir;
+    const [cx_, cz] = target0.c, [dx, dz] = target0.dir, S = target0.span || SPAN;
     const tgt = new THREE.Vector3(cx_, Y(hAt(cx_, cz)), cz);
-    return [new THREE.Vector3(cx_ + dx * sign * SPAN * dist - dz * SPAN * .25, tgt.y + SPAN * h, cz + dz * sign * SPAN * dist + dx * SPAN * .25), tgt];
+    return [new THREE.Vector3(cx_ + dx * sign * S * dist - dz * S * .25, tgt.y + S * h, cz + dz * sign * S * dist + dx * S * .25), tgt];
   };
   const views = {
     below: () => flyTo(...view(1, 1.05, .5)),
@@ -575,7 +607,7 @@ async function build(terrain, feats) {
   $('ex').addEventListener('input', e => {
     const old = st.ex; st.ex = +e.target.value; $('exo').textContent = st.ex.toFixed(1);
     const k = st.ex / old; controls.target.y *= k; camera.position.y *= k;
-    shapeTerrain(); buildLifts(); if (selected) highlight(hls.length > 1 ? pistes.filter(p => p.n === selected.n) : [selected]); save();
+    shapeTerrain(); placeTrees(); buildLifts(); if (selected) highlight(hls.length > 1 ? pistes.filter(p => p.n === selected.n) : [selected]); save();
   });
   $('lab').addEventListener('change', e => { st.lab = e.target.checked; save(); });
   $('snow').addEventListener('change', e => { st.snow = e.target.checked; save(); });
@@ -851,6 +883,74 @@ async function build(terrain, feats) {
     renderer.render(TR.scene, TR.cam);
   }
 
+  // ---------- forest ----------
+  // Individual 3D pines where the satellite land cover says there are trees, kept out
+  // of the pistes and lift lines. Sarıkamış's Scots pines (sarıçam) are the model:
+  // a straight orange-brown trunk, a narrow dark crown and snow on the top.
+  // built after the map is on screen, in slices, so it never holds up the first paint
+  let trees = null, treeGen = 0;
+  async function makeTrees() {
+    if (!forest) return;
+    let t0 = performance.now();
+    const pause = async () => { if (performance.now() - t0 > 10) { await yieldTask(); t0 = performance.now(); } };
+    const parts = [
+      [new THREE.CylinderGeometry(.35, .55, 7, 5).translate(0, 3.5, 0), 0xb8683c],
+      [new THREE.ConeGeometry(3.6, 13, 7).translate(0, 11, 0), 0x2b4836],
+      [new THREE.ConeGeometry(2.9, 7, 7).translate(0, 13.5, 0), 0x3a5c45],
+      [new THREE.ConeGeometry(1.9, 5.5, 7).translate(0, 18.2, 0), 0xe6edf1],
+    ];
+    const pos = [], nor = [], col = [], c = new THREE.Color();
+    for (const [g0, hex] of parts) {
+      const g = g0.toNonIndexed(); c.setHex(hex).convertSRGBToLinear();
+      pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+      for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.scale(1.5, 1.5, 1.5);                                // a touch larger than life so they read from afar
+
+    // clearings: pistes and lift lines, drawn at the grid's resolution
+    const bc = document.createElement('canvas'); bc.width = forest.cols; bc.height = forest.rows;
+    const bx = bc.getContext('2d'), toG = q => [(q[0] + W / 2) / forest.res, (q[1] + D / 2) / forest.res];
+    bx.lineCap = bx.lineJoin = 'round'; bx.strokeStyle = bx.fillStyle = '#000';
+    const line = (pts, w) => { bx.beginPath(); pts.forEach((q, i) => { const [a, b] = toG(q); i ? bx.lineTo(a, b) : bx.moveTo(a, b); }); bx.lineWidth = w / forest.res; bx.stroke(); };
+    for (const p of pistes) { line(p.p, p.area ? 12 : 40); if (p.area) { bx.closePath(); bx.fill(); } }
+    for (const l of lifts) line(l.p, 18);
+    const block = bx.getImageData(0, 0, forest.cols, forest.rows).data;
+    const clear = (x, z) => { const cc = Math.floor((x + W / 2) / forest.res), rr = Math.floor((z + D / 2) / forest.res); return block[(rr * forest.cols + cc) * 4 + 3] > 0; };
+
+    let cells = 0; for (let i = 0, n = forest.cols * forest.rows; i < n; i++) cells += forest.bit(i);
+    const cap = innerWidth < 720 ? 16000 : 45000, area = cells * forest.res * forest.res;
+    const gap = Math.max(12, Math.sqrt(area / cap));
+    const spots = [];
+    for (let z = -D / 2 + gap / 2; z < D / 2; z += gap) for (let x = -W / 2 + gap / 2, first = true; x < W / 2; x += gap) {
+      if (first) { first = false; await pause(); }
+      const px_ = x + (hash(x, z) - .5) * gap * .9, pz = z + (hash(z, x) - .5) * gap * .9;
+      if (Math.abs(px_) > W / 2 - 4 || Math.abs(pz) > D / 2 - 4 || !forest.at(px_, pz) || clear(px_, pz)) continue;
+      spots.push([px_, pz, .7 + hash(px_ + 7, pz) * .6, hash(pz + 3, px_) * 6.3, .88 + hash(px_, pz + 9) * .24]);
+    }
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }), spots.length);
+    spots.forEach((t, i) => mesh.setColorAt(i, c.setScalar(t[4])));
+    mesh.frustumCulled = false;
+    trees = { mesh, spots };
+    await placeTrees();
+    scene.add(mesh);
+  }
+  async function placeTrees() {
+    if (!trees) return;
+    const gen = ++treeGen, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    let t0 = performance.now();
+    for (let i = 0; i < trees.spots.length; i++) {
+      if (performance.now() - t0 > 10) { await yieldTask(); t0 = performance.now(); if (gen !== treeGen) return; }
+      const [x, z, k, a] = trees.spots[i];
+      v.set(x, Y(hAt(x, z)) - 1, z); q.setFromAxisAngle(up, a); sc.setScalar(k);
+      trees.mesh.setMatrixAt(i, m4.compose(v, q, sc));
+    }
+    trees.mesh.instanceMatrix.needsUpdate = true;
+  }
+
   // ---------- my location ----------
   // Live position from the device, shown as a blue dot with the nearest lift and
   // piste. It is used only in this page and never sent anywhere.
@@ -990,6 +1090,7 @@ async function build(terrain, feats) {
   else if (arrival === 'turkiye') enterTurkey(true);
   else if (arrival === 'konum') startLocate();
   requestAnimationFrame(frame);
+  yieldTask().then(makeTrees);
 }
 
 const boot = () => (window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}));

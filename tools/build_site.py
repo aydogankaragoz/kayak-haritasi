@@ -277,7 +277,7 @@ def resort_page(r, s, all_r):
   </details>
   <h2>Yakındaki merkezler</h2>
   <ul class="plain">{near_html}</ul>
-  <p class="foot">Pistler, liftler ve yerler © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> (ODbL). Kar kalınlığı ve hava tahmini: {MGM}. Yükselti: AWS Terrain Tiles (Mapzen Terrarium), yaklaşık 20 m çözünürlük.{src} Bağımsız bir haritadır; kayak merkezi işletmesiyle bağlantısı yoktur. Lift ve pistlerin açık olup olmadığını işletmeden kontrol edin.{" Otel linkleri ortaklık linkidir." if BOOKING_AID else ""}</p>
+  <p class="foot">Pistler, liftler ve yerler © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> (ODbL). Kar kalınlığı ve hava tahmini: {MGM}. Yükselti: AWS Terrain Tiles (Mapzen Terrarium), yaklaşık 20 m çözünürlük.{' Ağaçlar: ESA WorldCover 2021 (CC BY 4.0), Sentinel uydu verisinden 10 m çözünürlükte orman örtüsü.' if (SITE / 'data' / r['slug'] / 'trees.json').exists() else ''}{src} Bağımsız bir haritadır; kayak merkezi işletmesiyle bağlantısı yoktur. Lift ve pistlerin açık olup olmadığını işletmeden kontrol edin.{" Otel linkleri ortaklık linkidir." if BOOKING_AID else ""}</p>
 </aside>
 <div id="info" style="display:none" role="region" aria-live="polite" aria-labelledby="infot"><button id="infox" type="button" aria-label="Seçimi kapat">×</button><h2 id="infot"></h2><dl id="infod"></dl></div>
 <div id="compass" role="img" aria-label="Pusula: kırmızı uç kuzeyi gösterir"><svg viewBox="-18 -18 36 36" id="needle"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></div>
@@ -461,8 +461,11 @@ def data_js(slug):
     """The viewer loads a resort with a <script> tag, which also works from file://."""
     d = SITE / "data" / slug
     t, f = (json.loads((d / n).read_text()) for n in ("terrain.json", "features.json"))
+    out = {"t": t, "f": f}
+    if (d / "trees.json").exists():  # tools/build_trees.py: ESA WorldCover tree cover
+        out["tr"] = json.loads((d / "trees.json").read_text())
     (d / "data.js").write_text(f"(window.KH=window.KH||{{}})[{json.dumps(slug)}]="
-                               + json.dumps({"t": t, "f": f}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+                               + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
 def resorts_js(live):
