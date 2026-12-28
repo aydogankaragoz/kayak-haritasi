@@ -1,0 +1,1773 @@
+{
+ "erciyes": {
+  "slug": "erciyes",
+  "lifts": 16,
+  "lifts_disused": 1,
+  "kinds": {
+   "chair_lift": 11,
+   "magic_carpet": 1,
+   "t-bar": 1,
+   "drag_lift": 1,
+   "gondola": 2
+  },
+  "km": 50.0,
+  "km_by": {
+   "advanced": 13.2,
+   "easy": 17.9,
+   "intermediate": 17.9,
+   "novice": 0.1,
+   "unknown": 0.8
+  },
+  "pistes": 41,
+  "named_pistes": [
+   "1",
+   "10",
+   "10a",
+   "11",
+   "12",
+   "13",
+   "13a",
+   "13b",
+   "14",
+   "14a",
+   "15",
+   "15a",
+   "16",
+   "16a",
+   "17",
+   "18",
+   "18a",
+   "19",
+   "19a",
+   "19b",
+   "2",
+   "2a",
+   "2b",
+   "3",
+   "3b",
+   "5",
+   "6",
+   "6a",
+   "7",
+   "7a",
+   "8",
+   "9",
+   "Beginner area"
+  ],
+  "named_lifts": [
+   "1 - Lifos gondol tesisi",
+   "10 - Tekir gondol tesisi",
+   "11 - Zumrut tesisi",
+   "12 - Kartin",
+   "13 - Kultepe tesisi",
+   "14 - Kanis tesisi",
+   "2 - Kartin Tesisi",
+   "3 - Hitit Tesisi",
+   "4 - Karakulak tesisi",
+   "5 - Yalcin tesisi",
+   "6 - Sirt tesisi",
+   "7 - Divan tesisi",
+   "8 - Keven tesisi",
+   "8 - Ottoman Tesisi",
+   "9 - Egitim tesisi",
+   "YB-1",
+   "YB-4 escalator for beginners and sledge"
+  ],
+  "top": 3332,
+  "bottom": 2087,
+  "vertical": 1245,
+  "peak": {
+   "n": "Erciyes Dağı",
+   "ele": 3917
+  },
+  "airports": [
+   {
+    "iata": "ASR",
+    "name": "Kayseri Erkilet Havalimanı",
+    "km": 25
+   },
+   {
+    "iata": "NAV",
+    "name": "Nevşehir Kapadokya Havalimanı",
+    "km": 87
+   }
+  ],
+  "ll": [
+   38.5578,
+   35.4929
+  ],
+  "lodging": [
+   [
+    "DAS 3917",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Grand Eras Hotel Erciyes",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Library Hotel Erciyes | Ski & Mountain Luxury Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Liv Hotels Erciyes",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Magna",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Mirada Del Lago Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Peony Palace Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Radisson Blu Hotel, Mount Erciyes",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Radisson Blu Hotel, Mount Erciyes",
+    "hotel",
+    "",
+    "https://www.radissonhotels.com/en-us/hotels/radisson-blu-mount-erciyes"
+   ],
+   [
+    "Radisson Blu Hotel, Mount Erciyes Lake Side",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [
+   [
+    "Belediye Cafe",
+    "cafe"
+   ],
+   [
+    "Cafe",
+    "cafe"
+   ],
+   [
+    "Haci",
+    "cafe"
+   ],
+   [
+    "Lifos Cafe Restaurant",
+    "restaurant"
+   ],
+   [
+    "Tekir sucuk evi",
+    "restaurant"
+   ]
+  ],
+  "override_source": null
+ },
+ "palandoken": {
+  "slug": "palandoken",
+  "lifts": 14,
+  "lifts_disused": 2,
+  "kinds": {
+   "chair_lift": 9,
+   "gondola": 2,
+   "t-bar": 1,
+   "drag_lift": 2
+  },
+  "km": 30.4,
+  "km_by": {
+   "easy": 12.0,
+   "intermediate": 9.7,
+   "advanced": 8.1,
+   "novice": 0.5
+  },
+  "pistes": 32,
+  "named_pistes": [
+   "4B · Eğerli",
+   "5 a",
+   "5b",
+   "Boran",
+   "Boz yokuş",
+   "Dere boğazı",
+   "Fırtına",
+   "Gelincik",
+   "Kapı kaya",
+   "Kardelen",
+   "Kuzey",
+   "Murat dedeman",
+   "Speed Slope",
+   "Vadi",
+   "Viran şehir",
+   "Yusufun dere",
+   "Çarık yırtan"
+  ],
+  "named_lifts": [
+   "A lifti (İlk Adım)",
+   "B lifti (Sultan Tahtı)",
+   "C lifti (Kuzey)",
+   "Ejder lifti",
+   "Palandöken 4",
+   "Palandöken 5",
+   "Palandöken Gondola 1",
+   "Palandöken Gondola 2",
+   "Palandöken T-bar",
+   "Polat 1 (Acemi)",
+   "Polat 2",
+   "Polat 3",
+   "Vadi lifti"
+  ],
+  "top": 3139,
+  "bottom": 2145,
+  "vertical": 994,
+  "peak": {
+   "n": "Büyükejder Tepesi",
+   "ele": 3154
+  },
+  "airports": [
+   {
+    "iata": "ERZ",
+    "name": "Erzurum Havalimanı",
+    "km": 15
+   },
+   {
+    "iata": "MSR",
+    "name": "Muş Sultan Alparslan  Havaalanı",
+    "km": 127
+   }
+  ],
+  "ll": [
+   39.8473,
+   41.2892
+  ],
+  "lodging": [
+   [
+    "Dedeman Palandöken",
+    "hotel",
+    "",
+    "https://www.dedeman.com/oteller/dedeman-palandoken"
+   ],
+   [
+    "Erzurum Polis evi",
+    "guest_house",
+    "",
+    "https://www.polisevi.com/erzurum-polisevi/"
+   ],
+   [
+    "Erzurum Öğretmenevi",
+    "hostel",
+    "",
+    ""
+   ],
+   [
+    "Konukevi-1",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Konukevi-2",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Konukevi-3",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Lala Grand Hotel",
+    "hotel",
+    "",
+    "https://www.lalagrandhotel.com/"
+   ],
+   [
+    "Otel Esadas",
+    "hotel",
+    "",
+    "https://esadas.com/"
+   ],
+   [
+    "Pollat Renaissance Erzurum",
+    "hotel",
+    "5",
+    "https://www.marriott.com/hotels/travel/erzbr-renaissance-polat-erzurum-hotel/"
+   ],
+   [
+    "Saray otel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Sway Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Vilayetler Evi",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [
+   [
+    "Alpin Doğa Sporları",
+    "shop_sports"
+   ],
+   [
+    "Küre Kafe",
+    "cafe"
+   ],
+   [
+    "Şehitler Aile Çay Bahçesi",
+    "cafe"
+   ]
+  ],
+  "override_source": "Ejder 3200 resmî pist listesi (dogadayiz.net üzerinden) ve skiresort.com; OSM çizgileriyle uzunluk, yükseklik ve bölgeye göre eşleştirildi"
+ },
+ "uludag": {
+  "slug": "uludag",
+  "lifts": 24,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 11,
+   "gondola": 1,
+   "t-bar": 12
+  },
+  "km": 19.6,
+  "km_by": {
+   "advanced": 3.4,
+   "expert": 3.3,
+   "intermediate": 6.4,
+   "easy": 3.4,
+   "novice": 1.8,
+   "unknown": 1.2
+  },
+  "pistes": 31,
+  "named_pistes": [
+   "Alkoçlar-Belvü Pisti",
+   "Beceren Pisti",
+   "Belvü Pisti",
+   "Cennetkaya",
+   "Cennetkaya Pisti",
+   "Fahri Pisti",
+   "Karinna Pisti",
+   "Karkay",
+   "Kuşaklıkaya-Alt",
+   "Kuşaklıkaya-Üst",
+   "Kırkgözler Pisti",
+   "Maden Pisti",
+   "Mandra Pisti",
+   "Monte Baia Pisti",
+   "Osman Yüce",
+   "Osman Yüce Pisti",
+   "Tutyeli - Cennetkauya Bağlantı",
+   "Tutyeli Yamaç",
+   "Tutyeli-Sırt",
+   "Tutyeli-Yamaç",
+   "Yazıcı Pisti",
+   "İtalyan",
+   "İtalyan Pisti"
+  ],
+  "named_lifts": [
+   "Alkoçlar",
+   "Ağaoğlu Gondola",
+   "Beceren Teleski 1",
+   "Beceren Teleski 2",
+   "Beden Terbiyesi",
+   "Belvü",
+   "Cennetkaya Telesiyej",
+   "Cennetkaya Teleski",
+   "Fahri Telesiyej",
+   "Karinna",
+   "Karkay",
+   "Kartanesi",
+   "Kervansaray Telesiyej",
+   "Kuşaklıkaya Telesiej",
+   "Kırkgözler",
+   "Maden",
+   "Mandra",
+   "Monte Baia",
+   "Osman Yüce",
+   "TSK Telesiyej",
+   "Tutyeli Telesiej",
+   "Yazıcı Teleski 1",
+   "Yazıcı Teleski 2",
+   "İtalyan"
+  ],
+  "top": 2131,
+  "bottom": 1785,
+  "vertical": 346,
+  "peak": {
+   "n": "",
+   "ele": 2477
+  },
+  "airports": [
+   {
+    "iata": "YEI",
+    "name": "Bursa Yenişehir Havalimanı",
+    "km": 41
+   },
+   {
+    "iata": "SAW",
+    "name": "Sabiha Gökçen Havalimanı",
+    "km": 89
+   }
+  ],
+  "ll": [
+   40.099,
+   29.1483
+  ],
+  "lodging": [
+   [
+    "Beceren Hotel",
+    "hotel",
+    "3",
+    "https://www.beceren.com.tr/"
+   ],
+   [
+    "Bursa İl Gıda Tarım Ve Hayvancılık Müdürlüğü Uludağ Eğitim Ve Dinlenme Tesisi",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Ceylan Splend'or, Uludağ",
+    "hotel",
+    "",
+    "https://www.ceylansplendor.com/"
+   ],
+   [
+    "Erta Soyak Otel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Fahri Otel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Genç Yazıcı Hotel Uludağ",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Grand Yazıcı Uludağ",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Karinna Otel Orman Köşkleri",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Kervansaray Uludağ Ski Center",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Oksijen Zone Hotels",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Oksijen Zone Hotels Uludağ",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Parnassius Uludağ Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Tedaş Misafirevi",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Trendlife Hotels",
+    "hotel",
+    "",
+    "https://www.trendlifehotels.com/"
+   ],
+   [
+    "Uludag Kayak Egitim ve Kamp Merkezi",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Uludağ Dağ evi",
+    "alpine_hut",
+    "",
+    ""
+   ],
+   [
+    "Uludağ Jandarma Kış Eğitim Merkez Komutanlığı",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Uludağ Polisevi",
+    "guest_house",
+    "",
+    ""
+   ],
+   [
+    "Ulukardeşler Otel Uludağ",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Villa Karinna",
+    "chalet",
+    "",
+    ""
+   ]
+  ],
+  "places": [
+   [
+    "Alkoçlar Chalet",
+    "cafe"
+   ],
+   [
+    "Basecamp Apres-Ski",
+    "cafe"
+   ],
+   [
+    "Beceren Cafe",
+    "cafe"
+   ],
+   [
+    "Belvü Dağ Evi",
+    "cafe"
+   ],
+   [
+    "Caffè Nero",
+    "cafe"
+   ],
+   [
+    "Grand Yazıcı Chalet",
+    "restaurant"
+   ],
+   [
+    "Kafe Kardanadam",
+    "cafe"
+   ],
+   [
+    "Karbeyaz Kafe",
+    "cafe"
+   ],
+   [
+    "Karkay",
+    "cafe"
+   ],
+   [
+    "Kartal Yuvası Cafe & Bar",
+    "cafe"
+   ],
+   [
+    "Kuşaklı Restaurent Cafe & Bar",
+    "restaurant"
+   ],
+   [
+    "Tarkan Kayak",
+    "shop_sports"
+   ],
+   [
+    "Usi Cafe",
+    "cafe"
+   ]
+  ],
+  "override_source": null
+ },
+ "kartalkaya": {
+  "slug": "kartalkaya",
+  "lifts": 13,
+  "lifts_disused": 0,
+  "kinds": {
+   "platter": 1,
+   "t-bar": 1,
+   "drag_lift": 7,
+   "chair_lift": 3,
+   "rope_tow": 1
+  },
+  "km": 26.3,
+  "km_by": {
+   "easy": 12.6,
+   "advanced": 7.9,
+   "intermediate": 4.5,
+   "novice": 1.2
+  },
+  "pistes": 31,
+  "named_pistes": [
+   "Arka Çanak",
+   "Avlu Kaya",
+   "Dede Pisti",
+   "Dorukkaya freeride",
+   "Gezi Pisti",
+   "Kara Pisti",
+   "Kazan Kaya",
+   "Latif Pisti",
+   "Orman Slope",
+   "Resul Dede",
+   "Yaman",
+   "Yaman slope (FIS)",
+   "Yilmaz Demir",
+   "park",
+   "Çam Çukuru",
+   "Çanak",
+   "İniş"
+  ],
+  "named_lifts": [
+   "Büyük Teleferiği",
+   "Doruk",
+   "Kazan Kaya teleferiği",
+   "Narin",
+   "Nazar",
+   "Nazli",
+   "Park teleferiği",
+   "Resul Dede teleferiği",
+   "Yeşil Teleferiği",
+   "köroğlu Teleferik",
+   "Çam Çukuru teleferiği"
+  ],
+  "top": 2195,
+  "bottom": 1869,
+  "vertical": 326,
+  "peak": {
+   "n": "Dorukkaya",
+   "ele": 2190
+  },
+  "airports": [
+   {
+    "iata": "ONQ",
+    "name": "Çaycuma Havaalanı",
+    "km": 105
+   },
+   {
+    "iata": "ESB",
+    "name": "Esenboğa Uluslararası Havalimanı",
+    "km": 114
+   }
+  ],
+  "ll": [
+   40.5862,
+   31.8026
+  ],
+  "lodging": [
+   [
+    "Kartal Otel",
+    "hotel",
+    "",
+    "https://kartalotel.com"
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "sarikamis": {
+  "slug": "sarikamis",
+  "lifts": 5,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 4,
+   "drag_lift": 1
+  },
+  "km": 14.8,
+  "km_by": {
+   "advanced": 3.5,
+   "intermediate": 5.5,
+   "novice": 3.3,
+   "easy": 2.5
+  },
+  "pistes": 11,
+  "named_pistes": [
+   "1 Numaralı Pist",
+   "2 Numaralı Pist",
+   "3 Numaralı Pist",
+   "4 Numaralı Pist",
+   "5 Numaralı Pist",
+   "6 Numaralı Pist",
+   "7 Numaralı Pist",
+   "8 Numaralı Pist",
+   "Eski Kayak Merkezi"
+  ],
+  "named_lifts": [
+   "Karanlıkdere"
+  ],
+  "top": 2628,
+  "bottom": 2126,
+  "vertical": 502,
+  "peak": {
+   "n": "Bayraktepe",
+   "ele": 2617
+  },
+  "airports": [
+   {
+    "iata": "KSY",
+    "name": "Kars Harakani Havalimanı",
+    "km": 53
+   },
+   {
+    "iata": "AJI",
+    "name": "Ağrı Havaalanı",
+    "km": 81
+   }
+  ],
+  "ll": [
+   40.3072,
+   42.5771
+  ],
+  "lodging": [
+   [
+    "DoubleTree by Hilton Kars Sarikamis",
+    "hotel",
+    "",
+    "https://www.hilton.com/en/hotels/ksyutdi-doubletree-kars-sarikamis/"
+   ],
+   [
+    "Sarpino Mountain Hotel",
+    "hotel",
+    "5",
+    "https://www.sarpinomountain.com/"
+   ],
+   [
+    "Toprak Oteli",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Çamkar Oteli",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [
+   [
+    "Karanlık Dere Kafe",
+    "cafe"
+   ],
+   [
+    "Orta Kafe",
+    "cafe"
+   ],
+   [
+    "Zirve Kafe",
+    "cafe"
+   ]
+  ],
+  "override_source": null
+ },
+ "davraz": {
+  "slug": "davraz",
+  "lifts": 7,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 3,
+   "rope_tow": 1,
+   "t-bar": 1,
+   "gondola": 1,
+   "magic_carpet": 1
+  },
+  "km": 14.6,
+  "km_by": {
+   "easy": 5.2,
+   "intermediate": 6.0,
+   "novice": 0.3,
+   "advanced": 2.7,
+   "unknown": 0.4
+  },
+  "pistes": 17,
+  "named_pistes": [
+   "1. Pist",
+   "10.Pist",
+   "11. Pist",
+   "12. Pist",
+   "13. Pist",
+   "13.Pist",
+   "14. Pist",
+   "3. Pist",
+   "5. Pist",
+   "7. Pist",
+   "8. Pist"
+  ],
+  "named_lifts": [
+   "Babylift"
+  ],
+  "top": 2330,
+  "bottom": 1642,
+  "vertical": 688,
+  "peak": {
+   "n": "Davraz Dağı",
+   "ele": 2637
+  },
+  "airports": [
+   {
+    "iata": "ISE",
+    "name": "Isparta Süleyman Demirel Havalimanı",
+    "km": 35
+   },
+   {
+    "iata": "DNZ",
+    "name": "Denizli Çardak Havaalanı",
+    "km": 92
+   }
+  ],
+  "ll": [
+   37.77,
+   30.7513
+  ],
+  "lodging": [
+   [
+    "Isperia Davraz",
+    "hotel",
+    "",
+    "https://www.isperiahotels.com.tr"
+   ],
+   [
+    "Sirene Davras",
+    "hotel",
+    "",
+    "https://www.sirene.com.tr/otellerimiz/sirene-davras-hotel/"
+   ],
+   [
+    "West Davraz Otel",
+    "hotel",
+    "",
+    "https://westdavrazhotel.com/"
+   ]
+  ],
+  "places": [
+   [
+    "Davraz Plus Cafe",
+    "cafe"
+   ],
+   [
+    "Günübirlik Tesisi",
+    "restaurant"
+   ],
+   [
+    "Taş Cafe 1",
+    "cafe"
+   ],
+   [
+    "Taş Cafe 2",
+    "cafe"
+   ]
+  ],
+  "override_source": null
+ },
+ "kartepe": {
+  "slug": "kartepe",
+  "lifts": 5,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 4,
+   "drag_lift": 1
+  },
+  "km": 9.7,
+  "km_by": {
+   "easy": 3.9,
+   "advanced": 1.1,
+   "intermediate": 4.1,
+   "novice": 0.5
+  },
+  "pistes": 15,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 1573,
+  "bottom": 1259,
+  "vertical": 314,
+  "peak": {
+   "n": "Kartepe",
+   "ele": 1601
+  },
+  "airports": [
+   {
+    "iata": "YEI",
+    "name": "Bursa Yenişehir Havalimanı",
+    "km": 63
+   },
+   {
+    "iata": "SAW",
+    "name": "Sabiha Gökçen Havalimanı",
+    "km": 71
+   }
+  ],
+  "ll": [
+   40.6474,
+   30.0985
+  ],
+  "lodging": [
+   [
+    "Aileena Hotel",
+    "hotel",
+    "",
+    ""
+   ],
+   [
+    "Sessiz Ev Çiftlik Otel",
+    "hotel",
+    "",
+    "sessizev.com"
+   ],
+   [
+    "The Green Park Kartepe Resort & Spa",
+    "hotel",
+    "",
+    "https://www.karteperesort.com/"
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "ilgaz": {
+  "slug": "ilgaz",
+  "lifts": 6,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 5,
+   "drag_lift": 1
+  },
+  "km": 9.9,
+  "km_by": {
+   "easy": 2.9,
+   "intermediate": 6.2,
+   "advanced": 0.5,
+   "expert": 0.3
+  },
+  "pistes": 14,
+  "named_pistes": [],
+  "named_lifts": [
+   "Ilgaz Kayak Merkezi",
+   "Ilgaz-2 Yurduntepe Kayak Merkezi"
+  ],
+  "top": 2309,
+  "bottom": 1799,
+  "vertical": 510,
+  "peak": {
+   "n": "Haydartepe",
+   "ele": 2064
+  },
+  "airports": [
+   {
+    "iata": "KFS",
+    "name": "Kastamonu Havalimanı",
+    "km": 29
+   },
+   {
+    "iata": "ESB",
+    "name": "Esenboğa Uluslararası Havalimanı",
+    "km": 121
+   }
+  ],
+  "ll": [
+   41.0641,
+   33.7105
+  ],
+  "lodging": [
+   [
+    "Ferko Ilgaz Mountain Resort Hotel",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "konakli": {
+  "slug": "konakli",
+  "lifts": 4,
+  "lifts_disused": 2,
+  "kinds": {
+   "chair_lift": 4
+  },
+  "km": 23.0,
+  "km_by": {
+   "advanced": 14.2,
+   "intermediate": 1.9,
+   "easy": 5.4,
+   "unknown": 1.5
+  },
+  "pistes": 15,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2893,
+  "bottom": 2328,
+  "vertical": 565,
+  "peak": {
+   "n": "Karakaya Tepesi",
+   "ele": 3167
+  },
+  "airports": [
+   {
+    "iata": "ERZ",
+    "name": "Erzurum Havalimanı",
+    "km": 19
+   },
+   {
+    "iata": "MSR",
+    "name": "Muş Sultan Alparslan  Havaalanı",
+    "km": 121
+   }
+  ],
+  "ll": [
+   39.7804,
+   41.2076
+  ],
+  "lodging": [
+   [
+    "Konaklı Kayak Merkezi",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "ergan": {
+  "slug": "ergan",
+  "lifts": 5,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 2,
+   "gondola": 1,
+   "t-bar": 2
+  },
+  "km": 9.8,
+  "km_by": {
+   "unknown": 9.8
+  },
+  "pistes": 8,
+  "named_pistes": [
+   "Ardıçlı Pisti",
+   "Köy Yolu Pisti",
+   "Öğle Taşı Pisti"
+  ],
+  "named_lifts": [],
+  "top": 2968,
+  "bottom": 1398,
+  "vertical": 1570,
+  "peak": {
+   "n": "Ergan Dağı",
+   "ele": 3326
+  },
+  "airports": [
+   {
+    "iata": "ERC",
+    "name": "Erzincan Yıldırım Akbulut Havalimanı",
+    "km": 11
+   },
+   {
+    "iata": "ERZ",
+    "name": "Erzurum Havalimanı",
+    "km": 148
+   }
+  ],
+  "ll": [
+   39.6158,
+   39.5011
+  ],
+  "lodging": [],
+  "places": [
+   [
+    "Cafe2400",
+    "cafe"
+   ],
+   [
+    "Zirve'de",
+    "restaurant"
+   ]
+  ],
+  "override_source": null
+ },
+ "denizli": {
+  "slug": "denizli",
+  "lifts": 4,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 2,
+   "t-bar": 1,
+   "magic_carpet": 1
+  },
+  "km": 9.3,
+  "km_by": {
+   "easy": 6.0,
+   "advanced": 1.6,
+   "intermediate": 1.8
+  },
+  "pistes": 6,
+  "named_pistes": [
+   "Denizli Kayak Merkezi"
+  ],
+  "named_lifts": [
+   "M1",
+   "M2  Telesiyej",
+   "M3 Telesiyej",
+   "Yürüyen Bant"
+  ],
+  "top": 2295,
+  "bottom": 1904,
+  "vertical": 391,
+  "peak": {
+   "n": "Bozdağ",
+   "ele": 2419
+  },
+  "airports": [
+   {
+    "iata": "DNZ",
+    "name": "Denizli Çardak Havaalanı",
+    "km": 69
+   },
+   {
+    "iata": "DLM",
+    "name": "Dalaman Havalimanı",
+    "km": 76
+   }
+  ],
+  "ll": [
+   37.3088,
+   29.1904
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "saklikent": {
+  "slug": "saklikent",
+  "lifts": 2,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 1,
+   "drag_lift": 1
+  },
+  "km": 4.0,
+  "km_by": {
+   "novice": 1.1,
+   "advanced": 1.5,
+   "intermediate": 0.6,
+   "easy": 0.8
+  },
+  "pistes": 5,
+  "named_pistes": [],
+  "named_lifts": [
+   "Karakaya Telesiej",
+   "Saklıbel Teleski"
+  ],
+  "top": 2371,
+  "bottom": 1889,
+  "vertical": 482,
+  "peak": {
+   "n": "Bakırlı Dağ",
+   "ele": 2481
+  },
+  "airports": [
+   {
+    "iata": "AYT",
+    "name": "Antalya Havalimanı",
+    "km": 42
+   },
+   {
+    "iata": "ISE",
+    "name": "Isparta Süleyman Demirel Havalimanı",
+    "km": 114
+   }
+  ],
+  "ll": [
+   36.8318,
+   30.3297
+  ],
+  "lodging": [],
+  "places": [
+   [
+    "Taurus Caffee & Tea Hause",
+    "cafe"
+   ]
+  ],
+  "override_source": null
+ },
+ "bozdag": {
+  "slug": "bozdag",
+  "lifts": 3,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 1,
+   "drag_lift": 2
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2142,
+  "bottom": 1518,
+  "vertical": 624,
+  "peak": {
+   "n": "Bozdağ",
+   "ele": 2154
+  },
+  "airports": [
+   {
+    "iata": "ADB",
+    "name": "Adnan Menderes Havalimanı",
+    "km": 83
+   },
+   {
+    "iata": "USQ",
+    "name": "Uşak Havalimanı",
+    "km": 125
+   }
+  ],
+  "ll": [
+   38.3278,
+   28.1089
+  ],
+  "lodging": [
+   [
+    "Bozdağ Yayla Pansiyon",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "keltepe": {
+  "slug": "keltepe",
+  "lifts": 2,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 1,
+   "drag_lift": 1
+  },
+  "km": 2.1,
+  "km_by": {
+   "unknown": 2.1
+  },
+  "pistes": 2,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 1735,
+  "bottom": 1492,
+  "vertical": 243,
+  "peak": {
+   "n": "Kel Tepe",
+   "ele": 1993
+  },
+  "airports": [
+   {
+    "iata": "ONQ",
+    "name": "Çaycuma Havaalanı",
+    "km": 58
+   },
+   {
+    "iata": "ESB",
+    "name": "Esenboğa Uluslararası Havalimanı",
+    "km": 114
+   }
+  ],
+  "ll": [
+   41.0638,
+   32.4639
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "cambasi": {
+  "slug": "cambasi",
+  "lifts": 2,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 2
+  },
+  "km": 2.8,
+  "km_by": {
+   "unknown": 2.8
+  },
+  "pistes": 2,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 1988,
+  "bottom": 1757,
+  "vertical": 231,
+  "peak": null,
+  "airports": [
+   {
+    "iata": "OGU",
+    "name": "Ordu Giresun Havalimanı",
+    "km": 39
+   },
+   {
+    "iata": "VAS",
+    "name": "Sivas Nuri Demirağ Havalimanı",
+    "km": 126
+   }
+  ],
+  "ll": [
+   40.6298,
+   37.9373
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "akdag": {
+  "slug": "akdag",
+  "lifts": 2,
+  "lifts_disused": 0,
+  "kinds": {
+   "gondola": 1,
+   "drag_lift": 1
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [
+   "Teleferik Hattı"
+  ],
+  "top": 1762,
+  "bottom": 1509,
+  "vertical": 253,
+  "peak": {
+   "n": "",
+   "ele": 1810
+  },
+  "airports": [
+   {
+    "iata": "MZH",
+    "name": "Amasya Merzifon Havalimanı",
+    "km": 33
+   },
+   {
+    "iata": "SZF",
+    "name": "Samsun Çarşamba Havalimanı",
+    "km": 69
+   }
+  ],
+  "ll": [
+   40.8734,
+   35.9129
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "yildizdagi": {
+  "slug": "yildizdagi",
+  "lifts": 3,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 3
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2329,
+  "bottom": 1748,
+  "vertical": 581,
+  "peak": {
+   "n": "Yıldız Dağı",
+   "ele": 2552
+  },
+  "airports": [
+   {
+    "iata": "VAS",
+    "name": "Sivas Nuri Demirağ Havalimanı",
+    "km": 35
+   },
+   {
+    "iata": "TJK",
+    "name": "Tokat Havalimanı",
+    "km": 51
+   }
+  ],
+  "ll": [
+   40.1294,
+   36.9291
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "merga-butan": {
+  "slug": "merga-butan",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "gondola": 1
+  },
+  "km": 4.3,
+  "km_by": {
+   "unknown": 4.3
+  },
+  "pistes": 4,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2815,
+  "bottom": 2502,
+  "vertical": 313,
+  "peak": {
+   "n": "",
+   "ele": 2648
+  },
+  "airports": [
+   {
+    "iata": "VAN",
+    "name": "Van Ferit Melen Havalimanı",
+    "km": 104
+   },
+   {
+    "iata": "NKT",
+    "name": "Şırnak Şerafettin Elçi Havalimanı",
+    "km": 144
+   }
+  ],
+  "ll": [
+   37.5689,
+   43.6728
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "hesarek": {
+  "slug": "hesarek",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "t-bar": 1
+  },
+  "km": 2.6,
+  "km_by": {
+   "unknown": 2.6
+  },
+  "pistes": 2,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2247,
+  "bottom": 1904,
+  "vertical": 343,
+  "peak": {
+   "n": "Kayabaşıtepe",
+   "ele": 2489
+  },
+  "airports": [
+   {
+    "iata": "DIY",
+    "name": "Diyarbakır Havalimanı",
+    "km": 111
+   },
+   {
+    "iata": "ERC",
+    "name": "Erzincan Yıldırım Akbulut Havalimanı",
+    "km": 113
+   }
+  ],
+  "ll": [
+   38.8818,
+   40.2874
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "abali": {
+  "slug": "abali",
+  "lifts": 2,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 2
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 2422,
+  "bottom": 1887,
+  "vertical": 535,
+  "peak": {
+   "n": "",
+   "ele": 3061
+  },
+  "airports": [
+   {
+    "iata": "VAN",
+    "name": "Van Ferit Melen Havalimanı",
+    "km": 25
+   },
+   {
+    "iata": "SXZ",
+    "name": "Siirt Havaalanı",
+    "km": 124
+   }
+  ],
+  "ll": [
+   38.2636,
+   43.208
+  ],
+  "lodging": [],
+  "places": [],
+  "override_source": null
+ },
+ "nemrut": {
+  "slug": "nemrut",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 1
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [
+   "Teleferik Hattı"
+  ],
+  "top": 2780,
+  "bottom": 2248,
+  "vertical": 532,
+  "peak": {
+   "n": "",
+   "ele": 2516
+  },
+  "airports": [
+   {
+    "iata": "MSR",
+    "name": "Muş Sultan Alparslan  Havaalanı",
+    "km": 56
+   },
+   {
+    "iata": "SXZ",
+    "name": "Siirt Havaalanı",
+    "km": 77
+   }
+  ],
+  "ll": [
+   38.5825,
+   42.267
+  ],
+  "lodging": [
+   [
+    "Nemrut Kardelen",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "bitlis": {
+  "slug": "bitlis",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "chair_lift": 1
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 1751,
+  "bottom": 1536,
+  "vertical": 215,
+  "peak": null,
+  "airports": [
+   {
+    "iata": "SXZ",
+    "name": "Siirt Havaalanı",
+    "km": 53
+   },
+   {
+    "iata": "MSR",
+    "name": "Muş Sultan Alparslan  Havaalanı",
+    "km": 54
+   }
+  ],
+  "ll": [
+   38.4049,
+   42.0969
+  ],
+  "lodging": [
+   [
+    "Dideban Otel",
+    "hotel",
+    "",
+    ""
+   ]
+  ],
+  "places": [
+   [
+    "Best Börek Salonu",
+    "restaurant"
+   ],
+   [
+    "Bitlis Büryan Salonu",
+    "restaurant"
+   ],
+   [
+    "Büryan Azmi Ustanın Yeri",
+    "restaurant"
+   ],
+   [
+    "Köşem Lahmacun Pide ve Izgara Salonu",
+    "restaurant"
+   ],
+   [
+    "Tadım Dürüm",
+    "restaurant"
+   ],
+   [
+    "Yeni Durak Lokantası",
+    "restaurant"
+   ],
+   [
+    "Yeni Mavi Köşk",
+    "restaurant"
+   ]
+  ],
+  "override_source": null
+ },
+ "salda": {
+  "slug": "salda",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "drag_lift": 1
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 1,
+  "named_pistes": [
+   "Salda Kayak Merkezi"
+  ],
+  "named_lifts": [
+   "Salda Kayak Merkezi"
+  ],
+  "top": 1916,
+  "bottom": 1808,
+  "vertical": 108,
+  "peak": {
+   "n": "Kazancı Tepesi",
+   "ele": 2105
+  },
+  "airports": [
+   {
+    "iata": "DNZ",
+    "name": "Denizli Çardak Havaalanı",
+    "km": 36
+   },
+   {
+    "iata": "ISE",
+    "name": "Isparta Süleyman Demirel Havalimanı",
+    "km": 75
+   }
+  ],
+  "ll": [
+   37.467,
+   29.6702
+  ],
+  "lodging": [
+   [
+    "Salda Kayak Merkezi",
+    "alpine_hut",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ },
+ "ovacik": {
+  "slug": "ovacik",
+  "lifts": 1,
+  "lifts_disused": 0,
+  "kinds": {
+   "drag_lift": 1
+  },
+  "km": 0,
+  "km_by": {},
+  "pistes": 0,
+  "named_pistes": [],
+  "named_lifts": [],
+  "top": 1404,
+  "bottom": 1257,
+  "vertical": 147,
+  "peak": null,
+  "airports": [
+   {
+    "iata": "ERC",
+    "name": "Erzincan Yıldırım Akbulut Havalimanı",
+    "km": 49
+   },
+   {
+    "iata": "MLX",
+    "name": "Malatya Havalimanı",
+    "km": 140
+   }
+  ],
+  "ll": [
+   39.3437,
+   39.2145
+  ],
+  "lodging": [
+   [
+    "Çe Mile",
+    "guest_house",
+    "",
+    ""
+   ]
+  ],
+  "places": [],
+  "override_source": null
+ }
+}

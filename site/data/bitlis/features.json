@@ -1,0 +1,11 @@
+[
+{"t":"lift","id":"1475531455","k":"chair_lift","s":"open","n":"","cap":null,"occ":null,"p":[[224.5,-249.6],[106.1,-128.3],[-32.9,29.5],[-111.8,122.3],[-224.5,249.6]],"e":[1536,1575,1661,1703,1751]},
+{"t":"point","k":"hotel","n":"Dideban Otel","p":[1011.2,111.0],"e":1507},
+{"t":"point","k":"restaurant","n":"Büryan Azmi Ustanın Yeri","p":[919.2,519.0],"e":1494},
+{"t":"point","k":"restaurant","n":"Best Börek Salonu","p":[1086.0,392.8],"e":1506},
+{"t":"point","k":"restaurant","n":"Tadım Dürüm","p":[1051.4,350.7],"e":1509},
+{"t":"point","k":"restaurant","n":"Yeni Mavi Köşk","p":[1047.3,346.5],"e":1509},
+{"t":"point","k":"restaurant","n":"Köşem Lahmacun Pide ve Izgara Salonu","p":[1019.7,329.5],"e":1504},
+{"t":"point","k":"restaurant","n":"Yeni Durak Lokantası","p":[991.8,297.5],"e":1499},
+{"t":"point","k":"restaurant","n":"Bitlis Büryan Salonu","p":[1006.2,401.0],"e":1504}
+]

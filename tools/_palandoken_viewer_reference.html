@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palandöken in 3D</title>
+<meta name="claude:search" content="Interactive 3D model of the Palandöken ski area above Erzurum, built from real elevation data with pistes and lifts from OpenStreetMap. Orbit the snowy terrain, set the sun's time of day, hover or tap pistes and lifts for their names, length and vertical, and ride the gondola. Lifts like Gondol, A, B, C (Kuzey), Vadi and Ejder and runs like Kuzey and Kapıkaya are labelled on the slopes. Looks like a lit relief model of a mountain with coloured runs and cable lines, like a 3D piste map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(rgba(255,255,255,.9),rgba(12,20,36,.9));--ink:light-dark(#0f1a2a,#eef3fa);--mute:light-dark(#4b5a6e,#a9b6c8);--line:light-dark(#d5dde8,#2a3850);--acc:#d6246e;--btn:light-dark(#eef2f7,#1b2840);--hz:#cfe2f4;--top:#2f6fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--top),var(--hz) 70%);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;touch-action:none}
+#scene canvas{display:block}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05}
+h1{font-size:44px;font-weight:700}
+h2{font-size:20px;font-weight:600;margin:18px 0 8px}
+p{margin:0}
+aside{position:absolute;top:16px;left:16px;width:340px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(10,20,40,.25);z-index:2}
+.sub{color:var(--mute);font-size:15px;margin-top:4px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:16px}
+.figs b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+.figs span{color:var(--mute);font-size:14px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 56px;align-items:center;gap:8px;font-size:15px;margin:5px 0}
+.bar i{display:block;height:12px;border-radius:6px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 15px Barlow,sans-serif;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label{display:flex;align-items:center;gap:10px;font-size:15px;min-height:36px}
+.rng{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;align-items:center;gap:8px;font-size:15px}
+.rng output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+#lifts button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;margin-bottom:6px;padding:8px 12px;gap:2px 10px;align-items:center}
+#lifts button small{grid-column:1/-1;color:var(--mute);font-size:13px}
+#lifts button.on small{color:#ffe3ee}
+.foot{color:var(--mute);font-size:13px;margin-top:14px}
+.foot a{color:inherit}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:1}
+#labels div{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:600 13px/1.2 Barlow,sans-serif;color:#0f1a2a;background:rgba(255,255,255,.86);padding:3px 7px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#labels div.pk{background:none;box-shadow:none;color:#0f1a2a;text-shadow:0 0 3px #fff,0 0 6px #fff;font-size:14px}
+#labels div.pk::before{content:"";display:block;margin:0 auto 2px;width:0;height:0;border:6px solid transparent;border-bottom:9px solid #0f1a2a;border-top:0}
+#labels div.lf{background:#1b2230;color:#fff}
+#labels div.ps{color:#fff;background:#1f6fe0}#labels div.ps.intermediate{background:#e0262d}#labels div.ps.advanced{background:#151a22}#labels div.ps.novice{background:#2e9d4a}
+#tip{position:fixed;pointer-events:none;z-index:3;background:#0f1a2a;color:#fff;font-size:14px;padding:6px 10px;border-radius:8px;display:none;white-space:nowrap}
+#info{position:absolute;top:16px;right:16px;width:290px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:14px 16px;box-shadow:0 10px 40px rgba(10,20,40,.25);z-index:2;display:none}
+#info h2{margin:0 0 6px;font-size:26px;display:flex;align-items:center;gap:8px}
+#info h2 i{width:14px;height:14px;border-radius:50%;flex:none}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:15px}
+#info dt{color:var(--mute)}#info dd.note{grid-column:1/-1;text-align:left;color:var(--mute);font-size:14px;margin-top:6px;line-height:1.35}#info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#info button{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;background:none;border:0;font-size:22px;color:var(--mute)}
+#compass{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--panel);z-index:2;display:grid;place-items:center;box-shadow:0 4px 16px rgba(10,20,40,.2)}
+#compass svg{width:36px;height:36px}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:5;font:600 20px Barlow,sans-serif;color:#0f1a2a;text-align:center;pointer-events:none}
+#ride{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;display:none;background:var(--acc);color:#fff;border:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:720px){
+ aside{top:auto;bottom:0;left:0;right:0;width:auto;max-height:44%;border-radius:16px 16px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ h1{font-size:34px}
+ #info{top:12px;right:12px;left:12px;width:auto}
+ #compass{top:12px;bottom:auto;right:12px}
+ #info:not([style*=none])~#compass{display:none}
+ #ride{bottom:calc(44% + 16px)}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="labels"></div>
+<div id="load"><p>Palandöken in 3D<br><span id="loadmsg">Loading terrain…</span></p></div>
+<div id="tip"></div>
+
+<aside id="panel">
+  <h1>Palandöken</h1>
+  <p class="sub">Ski area above Erzurum, Turkey. Real terrain with every piste and lift mapped in OpenStreetMap. Drag to orbit, scroll or pinch to zoom, tap a run or lift to see its name and figures.</p>
+  <div class="figs" id="figs"></div>
+
+  <h2>Pistes by difficulty</h2>
+  <div id="bars"></div>
+
+  <h2>Views</h2>
+  <div class="row" id="views">
+    <button id="v-city" type="button">From the city</button>
+    <button id="v-summit" type="button">From the summit</button>
+    <button id="v-map" type="button">Map</button>
+    <button id="v-ride" type="button">Ride the gondola</button>
+  </div>
+
+  <h2>Light and scale</h2>
+  <div class="rng"><span id="sunlbl">Sun</span><input id="time" type="range" min="6" max="19" step="0.25" value="13" aria-labelledby="sunlbl"><output id="timeo">13:00</output></div>
+  <div class="rng"><span id="exlbl">Vertical ×</span><input id="ex" type="range" min="1" max="2.5" step="0.1" value="1.4" aria-labelledby="exlbl"><output id="exo">1.4</output></div>
+  <div class="row">
+    <label><input id="lab" type="checkbox" checked> Labels</label>
+    <label><input id="snow" type="checkbox" checked> Snowfall</label>
+    <label><input id="spin" type="checkbox"> Slow orbit</label>
+  </div>
+
+  <h2>Lifts</h2>
+  <div id="lifts"></div>
+
+  <p class="foot">Pistes, lifts and places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Lift and run names, official lengths and capacities: Ejder 3200's run list via dogadayiz.net, and skiresort.com. OSM lines carry no names, so names were matched by length, height and area; the card says when a match is an estimate. Elevation: AWS Terrain Tiles (Mapzen Terrarium, SRTM-based), about 20 m grid. Sun position is computed for today's date at Erzurum local time. OSM maps runs in segments, so a long run may appear as several.</p>
+</aside>
+
+<div id="info" style="display:none"><button id="infox" type="button" aria-label="Close">×</button><h2 id="infot"></h2><dl id="infod"></dl></div>
+<div id="compass" title="North"><svg viewBox="-18 -18 36 36" id="needle"><path d="M0-15 6 2H-6Z" fill="#d6246e"/><path d="M0 15 6 2H-6Z" fill="#8a96a8"/></svg></div>
+<button id="ride" type="button">Stop the ride</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st = { time: 13, ex: 1.4, lab: true, snow: !reduce, spin: false };
+const DIFF = {
+  novice: { name: 'Green', label: 'Novice', c: '#2e9d4a' },
+  easy: { name: 'Blue', label: 'Easy', c: '#1f6fe0' },
+  intermediate: { name: 'Red', label: 'Intermediate', c: '#e0262d' },
+  advanced: { name: 'Black', label: 'Advanced', c: '#151a22' },
+};
+const LIFT = { gondola: 'Gondola', chair_lift: 'Chairlift', 't-bar': 'T-bar', drag_lift: 'Drag lift' };
+const BASE = 2000;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
+
+async function getJSON(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const rd = r.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    parts.push(value); n += value.length; onBytes(n);
+  }
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+
+function start(saved) {
+  Object.assign(st, saved && typeof saved === 'object' ? saved : {});
+  let tb = 0, fb = 0;
+  const show = () => { $('loadmsg').textContent = `Loading terrain… ${Math.round((tb + fb) / 1024)} KB`; };
+  Promise.all([getJSON('terrain.json', n => { tb = n; show(); }), getJSON('features.json', n => { fb = n; show(); })])
+    .then(([t, f]) => build(t, f))
+    .catch(e => { $('loadmsg').textContent = 'Could not load the terrain: ' + e.message; });
+}
+
+function build(terrain, feats) {
+  if (!window.THREE) { $('loadmsg').textContent = 'The 3D library did not load.'; return; }
+  const meta = terrain[0], G = terrain.slice(1);
+  const W = meta.w, D = meta.d, C = meta.cols, R = meta.rows;
+  const pistes = feats.filter(f => f.t === 'piste');
+  const lifts = feats.filter(f => f.t === 'lift');
+  const woods = feats.filter(f => f.t === 'wood').map(f => f.p);
+  const seen = new Set();
+  const points = feats.filter(f => f.t === 'point' && !(f.n && seen.has(f.n)) && (seen.add(f.n), true));
+
+  // ---------- height sampling ----------
+  const hg = (gx, gy) => {
+    gx = Math.max(0, Math.min(C - 1.001, gx)); gy = Math.max(0, Math.min(R - 1.001, gy));
+    const i = gy | 0, j = gx | 0, fy = gy - i, fx = gx - j;
+    return G[i][j] * (1 - fx) * (1 - fy) + G[i][j + 1] * fx * (1 - fy) + G[i + 1][j] * (1 - fx) * fy + G[i + 1][j + 1] * fx * fy;
+  };
+  const hAt = (x, z) => hg((x + W / 2) / W * (C - 1), (z + D / 2) / D * (R - 1));
+  const Y = h => (h - BASE) * st.ex;
+
+  // ---------- stats ----------
+  const len2 = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+  for (const f of [...pistes, ...lifts]) {
+    f.len = len2(f.p);
+    f.top = Math.max(...f.e); f.bot = Math.min(...f.e);
+    f.len3 = Math.hypot(f.len, f.top - f.bot);
+  }
+  const open = lifts.filter(l => l.s === 'open');
+  const topLift = Math.max(...open.map(l => l.top)), botLift = Math.min(...open.map(l => l.bot));
+  const kmBy = {};
+  for (const p of pistes) kmBy[p.d] = (kmBy[p.d] || 0) + p.len3;
+  const total = Object.values(kmBy).reduce((a, b) => a + b, 0);
+  const summit = points.find(p => p.n === 'Büyükejder Tepesi');
+  $('figs').innerHTML = [
+    [fmt(summit ? +summit.ele : topLift) + ' m', 'Büyükejder summit'],
+    [fmt(topLift - botLift) + ' m', 'lift-served vertical'],
+    [open.length, `lifts running, ${lifts.length - open.length} disused`],
+    [km(total) + ' km', 'of mapped pistes'],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  const maxKm = Math.max(...Object.values(kmBy));
+  $('bars').innerHTML = Object.keys(DIFF).filter(d => kmBy[d]).map(d =>
+    `<div class="bar"><span>${DIFF[d].name}</span><i style="width:${kmBy[d] / maxKm * 100}%;background:${DIFF[d].c}"></i><em>${km(kmBy[d])} km</em></div>`).join('');
+
+  // ---------- renderer & scene ----------
+  const host = $('scene');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xcfe2f4, 9000, 26000);
+  const camera = new THREE.PerspectiveCamera(42, 1, 10, 60000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minDistance = 250; controls.maxDistance = 16000;
+  controls.autoRotateSpeed = 0.35;
+
+  // ---------- terrain texture ----------
+  const TW = 1536, TH = Math.round(TW * D / W), sx = TW / W;
+  const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
+  const cx = cv.getContext('2d');
+  const img = cx.createImageData(TW, TH), px = img.data;
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const vnoise = (x, y) => {
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
+  };
+  const cw = W / (C - 1), ch = D / (R - 1);
+  for (let y = 0; y < TH; y++) {
+    const gy = y / (TH - 1) * (R - 1);
+    for (let x = 0; x < TW; x++) {
+      const gx = x / (TW - 1) * (C - 1);
+      const h = hg(gx, gy);
+      const dx = (hg(gx + .5, gy) - hg(gx - .5, gy)) / cw, dz = (hg(gx, gy + .5) - hg(gx, gy - .5)) / ch;
+      const grad = Math.hypot(dx, dz), slope = Math.atan(grad) * 57.3;
+      const n = vnoise(x / 9, y / 9) * .6 + vnoise(x / 3, y / 3) * .4;
+      const t = Math.min(1, Math.max(0, (h - 2050) / 1000));
+      let r = 222 + 22 * t, g = 229 + 18 * t, b = 238 + 14 * t;
+      const rock = Math.min(1, Math.max(0, (slope - 30 + (n - .5) * 16) / 7));
+      r += (112 - r) * rock * .85; g += (103 - g) * rock * .85; b += (96 - b) * rock * .85;
+      const grain = (hash(x, y) - .5) * 6;
+      r += grain; g += grain; b += grain;
+      // contours: every 50 m, stronger every 250 m
+      const mpp = grad / sx + 1e-3;
+      for (const [step, a] of [[250, .34], [50, .14]]) {
+        const d = Math.abs(((h / step) % 1 + 1) % 1 - .5) * step;
+        const dist = (step / 2 - d) / mpp;
+        if (dist < .9) { const k = a * (1 - dist / .9); r += (60 - r) * k; g += (92 - g) * k; b += (138 - b) * k; break; }
+      }
+      const o = (y * TW + x) * 4;
+      px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
+    }
+  }
+  cx.putImageData(img, 0, 0);
+  const T = p => [(p[0] + W / 2) * sx, (p[1] + D / 2) * sx];
+  const path = pts => { cx.beginPath(); pts.forEach((p, i) => { const [a, b] = T(p); i ? cx.lineTo(a, b) : cx.moveTo(a, b); }); };
+  for (const w of woods) {
+    cx.save(); path(w); cx.closePath(); cx.clip();
+    cx.fillStyle = 'rgba(70,96,80,.28)'; cx.fill();
+    cx.fillStyle = '#2f4a3b';
+    const xs = w.map(p => T(p)[0]), ys = w.map(p => T(p)[1]);
+    for (let y = Math.min(...ys); y < Math.max(...ys); y += 2.2) for (let x = Math.min(...xs); x < Math.max(...xs); x += 2.2)
+      if (hash(x, y) < .45) { cx.beginPath(); cx.arc(x + hash(y, x) * 2, y + hash(x + 1, y) * 2, .7 + hash(y + 3, x) * .8, 0, 7); cx.fill(); }
+    cx.restore();
+  } cx.lineJoin = cx.lineCap = 'round';
+  for (const p of pistes) { path(p.p); cx.strokeStyle = '#fbfdff'; cx.lineWidth = 42 * sx; cx.stroke(); }
+  for (const p of pistes) { path(p.p); cx.strokeStyle = DIFF[p.d].c; cx.lineWidth = 10 * sx; cx.stroke(); }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  // ---------- terrain mesh ----------
+  const geo = new THREE.PlaneGeometry(W, D, C - 1, R - 1);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .92, metalness: 0 });
+  const ground = new THREE.Mesh(geo, mat);
+  ground.castShadow = ground.receiveShadow = true;
+  scene.add(ground);
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0x6e645a, roughness: 1, side: THREE.DoubleSide });
+  const skirt = new THREE.Mesh(new THREE.BufferGeometry(), skirtMat);
+  scene.add(skirt);
+  const FLOOR = -260;
+
+  function shapeTerrain() {
+    const pos = geo.attributes.position;
+    for (let r = 0, k = 0; r < R; r++) for (let c = 0; c < C; c++, k++) pos.setY(k, Y(G[r][c]));
+    pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    const v = [], edge = (pts) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [a, b] = [pts[i], pts[i + 1]];
+        v.push(a[0], a[1], a[2], b[0], b[1], b[2], a[0], FLOOR, a[2], b[0], b[1], b[2], b[0], FLOOR, b[2], a[0], FLOOR, a[2]);
+      }
+    };
+    const xs = c => -W / 2 + c * cw, zs = r => -D / 2 + r * ch;
+    edge(Array.from({ length: C }, (_, c) => [xs(c), Y(G[0][c]), zs(0)]));
+    edge(Array.from({ length: C }, (_, c) => [xs(c), Y(G[R - 1][c]), zs(R - 1)]));
+    edge(Array.from({ length: R }, (_, r) => [xs(0), Y(G[r][0]), zs(r)]));
+    edge(Array.from({ length: R }, (_, r) => [xs(C - 1), Y(G[r][C - 1]), zs(r)]));
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); sg.computeVertexNormals();
+    skirt.geometry.dispose(); skirt.geometry = sg;
+  }
+
+  // ---------- lifts ----------
+  const liftGroup = new THREE.Group(); scene.add(liftGroup);
+  const cableMat = { open: new THREE.LineBasicMaterial({ color: 0x1b2230 }), disused: new THREE.LineDashedMaterial({ color: 0x5b6474, dashSize: 30, gapSize: 25 }) };
+  const pylonMat = new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: .6, metalness: .4 });
+  const stationMat = new THREE.MeshStandardMaterial({ color: 0xc23b2e, roughness: .7 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x2b313b, roughness: .8 });
+  const cableH = l => (l.k === 'gondola' ? 22 : l.k.includes('lift') && l.k !== 'chair_lift' ? 4 : 12);
+  function cablePts(l) {
+    return l.p.map((q, i) => new THREE.Vector3(q[0], Y(hAt(q[0], q[1])) + cableH(l) * Math.max(1, st.ex * .8) * (i === 0 || i === l.p.length - 1 ? .7 : 1), q[1]));
+  }
+  function buildLifts() {
+    liftGroup.clear();
+    for (const l of lifts) {
+      const pts = cablePts(l);
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(g, cableMat[l.s]); if (l.s !== 'open') line.computeLineDistances();
+      liftGroup.add(line);
+      if (l.s !== 'open') continue;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const gy = Y(hAt(pts[i].x, pts[i].z)), hgt = pts[i].y - gy;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, hgt, 6), pylonMat);
+        m.position.set(pts[i].x, gy + hgt / 2, pts[i].z); m.castShadow = true; liftGroup.add(m);
+      }
+      for (const i of [0, pts.length - 1]) {
+        const j = i ? i - 1 : 1, ang = Math.atan2(pts[j].x - pts[i].x, pts[j].z - pts[i].z);
+        const big = l.k === 'gondola' ? 1.6 : 1;
+        const s = new THREE.Group();
+        const box = new THREE.Mesh(new THREE.BoxGeometry(18 * big, 10 * big, 30 * big), stationMat);
+        box.position.y = 5 * big; const roof = new THREE.Mesh(new THREE.BoxGeometry(22 * big, 2.5, 34 * big), roofMat); roof.position.y = 11 * big;
+        s.add(box, roof); box.castShadow = roof.castShadow = true;
+        s.position.set(pts[i].x, Y(hAt(pts[i].x, pts[i].z)), pts[i].z); s.rotation.y = ang;
+        liftGroup.add(s);
+      }
+    }
+  }
+
+  // ---------- highlight (draped line) ----------
+  let hl = null;
+  const hlMat = new THREE.LineBasicMaterial({ color: 0xd6246e, depthTest: false, transparent: true });
+  function drape(p, lift) {
+    if (lift) return cablePts(lift);
+    const out = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const n = Math.max(1, Math.ceil(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) / 8));
+      for (let k = 0; k < n; k++) {
+        const x = p[i][0] + (p[i + 1][0] - p[i][0]) * k / n, z = p[i][1] + (p[i + 1][1] - p[i][1]) * k / n;
+        out.push(new THREE.Vector3(x, Y(hAt(x, z)) + 4, z));
+      }
+    }
+    const q = p[p.length - 1]; out.push(new THREE.Vector3(q[0], Y(hAt(q[0], q[1])) + 4, q[1]));
+    return out;
+  }
+  function highlight(f) {
+    if (hl) { scene.remove(hl); hl.geometry.dispose(); hl = null; }
+    if (!f) return;
+    hl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(drape(f.p, f.t === 'lift' ? f : null)), hlMat);
+    hl.renderOrder = 10; scene.add(hl);
+  }
+
+  // ---------- light & sky ----------
+  const hemi = new THREE.HemisphereLight(0xdfeaff, 0x8a7f74, .55); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -4400, right: 4400, top: 4400, bottom: -4400, near: 100, far: 20000 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 3;
+  scene.add(sun, sun.target);
+  const now = new Date();
+  const doy = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(now.getFullYear(), 0, 0)) / 864e5);
+  const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)) * Math.PI / 180;
+  const LAT = 39.85 * Math.PI / 180;
+  const mix = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)));
+  const col = h => new THREE.Color(h);
+  function setSun() {
+    const H = (st.time + (41.29 - 45) / 15 - 12) * 15 * Math.PI / 180;
+    const el = Math.asin(Math.sin(LAT) * Math.sin(decl) + Math.cos(LAT) * Math.cos(decl) * Math.cos(H));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(decl) * Math.cos(LAT));
+    const d = new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    sun.position.copy(d.multiplyScalar(9000)); sun.target.position.set(0, 0, 0);
+    const e = el * 57.3, day = Math.min(1, Math.max(0, e / 12)), dusk = Math.max(0, 1 - Math.abs(e - 2) / 10);
+    sun.intensity = 2.3 * Math.min(1, Math.max(0, (e + 1) / 10));
+    sun.color.copy(mix(col(0xffb27a), col(0xfff6ea), e / 25));
+    hemi.intensity = .14 + .44 * Math.min(1, Math.max(0, (e + 8) / 20));
+    hemi.color.copy(mix(col(0x5a6aa0), col(0xdfeaff), (e + 6) / 16));
+    let top = mix(col(0x0a1430), col(0x2f6fd0), (e + 6) / 14), hz = mix(col(0x22304f), col(0xcfe2f4), (e + 6) / 14);
+    hz = mix(hz, col(0xf3bf96), dusk * .8);
+    document.documentElement.style.setProperty('--top', '#' + top.getHexString());
+    document.documentElement.style.setProperty('--hz', '#' + hz.getHexString());
+    scene.fog.color.copy(hz);
+    const hh = Math.floor(st.time), mm = Math.round((st.time - hh) * 60);
+    $('timeo').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+    $('sunlbl').textContent = `Sun, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+  }
+
+  // ---------- labels ----------
+  const labels = [];
+  const addLabel = (text, x, z, cls, lift = 0) => {
+    const el = document.createElement('div'); el.textContent = text; if (cls) el.className = cls;
+    $('labels').appendChild(el); labels.push({ el, x, z, lift });
+  };
+  for (const p of points) if (p.k === 'peak') addLabel(`${p.n ? p.n + ' ' : ''}${fmt(+p.ele)} m`, p.p[0], p.p[1], 'pk');
+  const mid = f => f.p[Math.floor(f.p.length / 2)];
+  for (const l of lifts) if (l.n) { const m = mid(l); addLabel(l.n, m[0], m[1], 'lf', 25); }
+  for (const p of pistes) if (p.n) { const m = mid(p); addLabel(p.n, m[0], m[1], 'ps ' + p.d, 8); }
+  for (const p of points) if (p.k !== 'peak' && p.n) addLabel(p.n, p.p[0], p.p[1], '', 30);
+  const gondola = lifts.find(l => l.k === 'gondola');
+  if (gondola) {
+    const b = gondola.e[0] <= gondola.e[gondola.e.length - 1] ? gondola.p[0] : gondola.p[gondola.p.length - 1];
+    addLabel('Gondola base', b[0], b[1], '', 40);
+  }
+  const v3 = new THREE.Vector3();
+  function placeLabels() {
+    const w = host.clientWidth, h = host.clientHeight, taken = [];
+    for (const L of labels) {
+      v3.set(L.x, Y(hAt(L.x, L.z)) + 20 + L.lift, L.z).project(camera);
+      const vis = st.lab && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+      L.el.style.display = vis ? '' : 'none';
+      if (!vis) continue;
+      const x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h, lw = L.w || (L.w = L.el.offsetWidth || 90);
+      if (taken.some(r => Math.abs(r[0] - x) < (r[2] + lw) / 2 + 4 && Math.abs(r[1] - y) < 22)) { L.el.style.display = 'none'; continue; }
+      taken.push([x, y, lw]);
+      L.el.style.left = x + 'px'; L.el.style.top = y + 'px';
+    }
+  }
+
+  // ---------- snowfall ----------
+  const SN = 3000, sp = new Float32Array(SN * 3);
+  const SB = 700;
+  for (let i = 0; i < SN * 3; i++) sp[i] = (Math.random() - .5) * SB * 2;
+  const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const snow = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, transparent: true, opacity: .8, depthWrite: false }));
+  scene.add(snow);
+
+  // ---------- picking ----------
+  const segDist = (x, z, p) => {
+    let best = Infinity;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [ax, az] = p[i], [bx, bz] = p[i + 1], vx = bx - ax, vz = bz - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+      best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
+    }
+    return best;
+  };
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(ground)[0];
+    if (!hit) return null;
+    const thr = Math.max(25, hit.distance * .012);
+    let best = null, bd = thr;
+    for (const f of [...lifts, ...pistes]) {
+      const d = segDist(hit.point.x, hit.point.z, f.p) * (f.t === 'lift' ? .8 : 1);
+      if (d < bd) { bd = d; best = f; }
+    }
+    return best;
+  }
+  const kindOf = f => `${LIFT[f.k] || 'Lift'}${f.s === 'open' ? '' : ' (disused)'}`;
+  const title = f => f.t === 'lift' ? (f.n || kindOf(f)) : (f.n || `${DIFF[f.d].name} piste`);
+  const brief = f => f.t === 'lift'
+    ? `${title(f)} · ${fmt(f.bot)} → ${fmt(f.top)} m · ${km(f.len3)} km`
+    : `${title(f)} · ${km(f.len3)} km · ${fmt(f.top - f.bot)} m drop`;
+
+  // ---------- info card & lift list ----------
+  let selected = null;
+  function select(f, fly) {
+    selected = f; highlight(f);
+    document.querySelectorAll('#lifts button').forEach(b => b.classList.toggle('on', f && +b.dataset.i === lifts.indexOf(f)));
+    if (!f) { $('info').style.display = 'none'; return; }
+    $('infot').innerHTML = `<i style="background:${f.t === 'lift' ? '#c23b2e' : DIFF[f.d].c}"></i>`;
+    $('infot').append(title(f));
+    const slope = Math.atan((f.top - f.bot) / (f.len || 1)) * 57.3;
+    const o = f.o || {};
+    const rows = f.t === 'lift'
+      ? [['Type', o.kind || kindOf(f)], ['Bottom station', fmt(f.bot) + ' m'], ['Top station', fmt(f.top) + ' m'], ['Vertical rise', fmt(f.top - f.bot) + ' m'], ['Length on map', fmt(f.len3) + ' m'], ['Official length', o.len], ['Built', o.yr], ['Capacity', o.cap && fmt(o.cap) + ' people/h'], ['Status', f.s === 'open' ? 'Running (per OSM)' : 'Disused (per OSM)']]
+      : [['Difficulty', DIFF[f.d].label], ['Area', f.z], ['Top', fmt(f.top) + ' m'], ['Bottom', fmt(f.bot) + ' m'], ['Vertical drop', fmt(f.top - f.bot) + ' m'], ['Length on map', fmt(f.len3) + ' m'], ['Official length', o.len], ['Note', o.note], ['Average pitch', slope.toFixed(0) + '°']];
+    const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    $('infod').innerHTML = rows.filter(r => r[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')
+      + (f.c === 'est' ? `<dd class="note">Name matched to the map line by length, height and area: a best estimate.</dd>` : '')
+      + (f.cand ? `<dd class="note">Not named on the map. Official ${esc(DIFF[f.d].name.toLowerCase())} runs in this area: ${esc(f.cand.join(', '))}.</dd>` : '');
+    $('info').style.display = 'block';
+    if (fly) flyToFeature(f);
+  }
+  $('infox').addEventListener('click', () => select(null));
+  const sorted = lifts.map((l, i) => [l, i]).sort((a, b) => (a[0].s === b[0].s ? b[0].top - a[0].top : a[0].s === 'open' ? -1 : 1));
+  $('lifts').innerHTML = sorted.map(([l, i]) =>
+    `<button type="button" data-i="${i}"><span>${title(l)}</span><span>${km(l.len3)} km</span><small>${l.n ? kindOf(l) + ' · ' : ''}${fmt(l.bot)} → ${fmt(l.top)} m · rises ${fmt(l.top - l.bot)} m</small></button>`).join('');
+  $('lifts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(lifts[+b.dataset.i], true); });
+
+  // ---------- camera moves ----------
+  let tween = null, ride = null;
+  function flyTo(pos, target, ms = 1400) {
+    if (reduce) ms = 0;
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, s: performance.now(), ms };
+  }
+  function flyToFeature(f) {
+    const xs = f.p.map(q => q[0]), zs = f.p.map(q => q[1]);
+    const cx_ = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs), 300);
+    const tgt = new THREE.Vector3(cx_, Y(hAt(cx_, cz)), cz);
+    const dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+    if (!dir.lengthSq()) dir.set(0, 0, -1);
+    const dist = ext * 1.7 + 400;
+    flyTo(tgt.clone().add(dir.multiplyScalar(dist)).setY(tgt.y + dist * .55), tgt);
+  }
+  const views = {
+    city: () => flyTo(new THREE.Vector3(-1800, Y(2000) + 2600, -7600), new THREE.Vector3(0, Y(2600), -300)),
+    summit: () => { const s = summit ? summit.p : [1155, 1097]; flyTo(new THREE.Vector3(s[0] + 500, Y(3150) + 900, s[1] + 1500), new THREE.Vector3(-300, Y(2400), -1200)); },
+    map: () => flyTo(new THREE.Vector3(0, Y(2500) + 9500, 60), new THREE.Vector3(0, Y(2500), 0)),
+  };
+  for (const k in views) $('v-' + k).addEventListener('click', () => { stopRide(); views[k](); });
+
+  function startRide() {
+    if (!gondola) return;
+    select(gondola, false);
+    let p = drape(gondola.p, gondola);
+    if (gondola.e[0] > gondola.e[gondola.e.length - 1]) p = p.reverse();
+    const curve = new THREE.CatmullRomCurve3(p);
+    ride = { curve, s: performance.now(), ms: reduce ? 1 : 50000 };
+    controls.enabled = false; tween = null;
+    $('ride').style.display = 'block'; $('v-ride').classList.add('on');
+  }
+  function stopRide() {
+    if (!ride) return;
+    ride = null; controls.enabled = true;
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    controls.target.copy(camera.position).add(dir.multiplyScalar(600));
+    $('ride').style.display = 'none'; $('v-ride').classList.remove('on');
+  }
+  $('v-ride').addEventListener('click', () => ride ? stopRide() : startRide());
+  $('ride').addEventListener('click', stopRide);
+
+  // ---------- inputs ----------
+  const save = () => window.claude?.hot?.snapshot?.(() => ({ ...st }));
+  $('time').value = st.time; $('ex').value = st.ex; $('lab').checked = st.lab; $('snow').checked = st.snow; $('spin').checked = st.spin;
+  $('time').addEventListener('input', e => { st.time = +e.target.value; setSun(); save(); });
+  $('ex').addEventListener('input', e => {
+    const old = st.ex; st.ex = +e.target.value; $('exo').textContent = st.ex.toFixed(1);
+    const k = st.ex / old; controls.target.y = (controls.target.y) * k; camera.position.y = camera.position.y * k;
+    shapeTerrain(); buildLifts(); highlight(selected); save();
+  });
+  $('lab').addEventListener('change', e => { st.lab = e.target.checked; save(); });
+  $('snow').addEventListener('change', e => { st.snow = e.target.checked; save(); });
+  $('spin').addEventListener('change', e => { st.spin = e.target.checked; save(); });
+  $('exo').textContent = st.ex.toFixed(1);
+
+  const tip = $('tip');
+  let hoverEv = null;
+  renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverEv = e; });
+  renderer.domElement.addEventListener('pointerleave', () => { hoverEv = null; tip.style.display = 'none'; });
+  let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const f = pick(e); if (f || !ride) select(f, false);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { stopRide(); select(null); } });
+
+  // ---------- resize & loop ----------
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h); camera.aspect = w / h;
+    camera.fov = w < 720 ? 55 : 42; camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(host);
+
+  shapeTerrain(); buildLifts(); setSun(); resize();
+  camera.position.set(-1800, Y(2000) + 2600, -7600); controls.target.set(0, Y(2600), -300);
+  if (innerWidth < 720) camera.position.set(-2200, Y(2000) + 3400, -9400);
+  controls.update();
+
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  let last = performance.now();
+  function frame(now_) {
+    const dt = Math.min(.05, (now_ - last) / 1000); last = now_;
+    if (tween) {
+      const k = Math.min(1, tween.ms ? (now_ - tween.s) / tween.ms : 1), e = ease(k);
+      camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
+      if (k >= 1) tween = null;
+    }
+    if (ride) {
+      const k = Math.min(1, (now_ - ride.s) / ride.ms);
+      const p = ride.curve.getPointAt(k), a = ride.curve.getPointAt(Math.min(1, k + .03));
+      camera.position.set(p.x, p.y - 4, p.z);
+      if (k < .999) camera.lookAt(a.x, a.y - 30 - 60 * (1 - k), a.z);
+      if (k >= 1) stopRide();
+    } else {
+      controls.autoRotate = st.spin && !tween;
+      controls.update();
+    }
+    snow.visible = st.snow;
+    if (st.snow) {
+      snow.position.copy(camera.position);
+      for (let i = 0; i < SN; i++) {
+        let y = sp[i * 3 + 1] - 40 * dt * (0.7 + (i % 7) / 10);
+        sp[i * 3] += Math.sin(now_ / 1500 + i) * 6 * dt;
+        if (y < -SB) y += SB * 2;
+        sp[i * 3 + 1] = y;
+      }
+      sGeo.attributes.position.needsUpdate = true;
+    }
+    if (hoverEv && !ride) {
+      const f = pick(hoverEv);
+      tip.style.display = f ? 'block' : 'none';
+      if (f) { tip.textContent = brief(f); tip.style.left = hoverEv.clientX + 14 + 'px'; tip.style.top = hoverEv.clientY + 14 + 'px'; }
+      renderer.domElement.style.cursor = f ? 'pointer' : '';
+      hoverEv = null;
+    }
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    $('needle').style.transform = `rotate(${az}rad)`;
+    placeLabels();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  $('load').style.display = 'none';
+  requestAnimationFrame(frame);
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

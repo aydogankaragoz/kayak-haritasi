@@ -1,0 +1,1645 @@
+{
+ "fetched": "2026-12-28T16:48+00:00",
+ "centres": [
+  {
+   "ist": 19135,
+   "name": "Bozdağ",
+   "slug": "bozdag",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 6,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -2,
+     "hi": 7,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -1,
+     "hi": 7,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": 0,
+     "hi": 6,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": 0,
+     "hi": 7,
+     "w": "Çok bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 17137,
+   "name": "Elmadağ",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -1,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 0,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -5,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -5,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -3,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18525,
+   "name": "Çambaşı",
+   "slug": "cambasi",
+   "cm": 29,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Ordu / KABADÜZ/ÇAMBAŞI KAYAK MERKEZİ",
+   "il": "Ordu",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -1,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -5,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -4,
+     "hi": 4,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -2,
+     "hi": 5,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18149,
+   "name": "Erciyes",
+   "slug": "erciyes",
+   "cm": 41,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Kayseri / ERCİYES KAYAK MERKEZİ",
+   "il": "Kayseri",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": -2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -8,
+     "hi": -6,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -13,
+     "hi": -4,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -3,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 17888,
+   "name": "Davraz",
+   "slug": "davraz",
+   "cm": 70,
+   "at": "2026-12-28T16:45:00.000Z",
+   "station": "ISPARTA/DAVRAZ KAYAK MERKEZİ",
+   "il": "Isparta",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 2,
+     "w": "Hafif kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 2,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -6,
+     "hi": 3,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -5,
+     "hi": 2,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": 1,
+     "w": "Çok bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 19037,
+   "name": "Akdağ",
+   "slug": "akdag",
+   "cm": 5,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Samsun / LADİK/AKDAĞ KAYAK MERKEZİ",
+   "il": "Samsun",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": 0,
+     "hi": 4,
+     "w": "Karla karışık yağmur"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -2,
+     "hi": 4,
+     "w": "Karla karışık yağmur"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 6,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -2,
+     "hi": 8,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -1,
+     "hi": 9,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 94102,
+   "name": "Kartepe",
+   "slug": "kartepe",
+   "cm": 29,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Kocaeli / KARTEPE KAYAK MERKEZİ",
+   "il": "Kocaeli",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": 3,
+     "hi": 5,
+     "w": "Karla karışık yağmur"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": 0,
+     "hi": 8,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": 0,
+     "hi": 12,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": 1,
+     "hi": 13,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": 2,
+     "hi": 14,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18584,
+   "name": "Nemrut",
+   "slug": "nemrut",
+   "cm": 89,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Bitlis / TATVAN/NEMRUT KAYAK MERKEZİ",
+   "il": "Bitlis",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 3,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": 2,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -6,
+     "hi": 3,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -4,
+     "hi": 3,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -3,
+     "hi": 0,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18904,
+   "name": "Ilgaz",
+   "slug": "ilgaz",
+   "cm": 31,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Kastamonu / ILGAZ KAYAK MERKEZİ",
+   "il": "Kastamonu",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -5,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": -2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -7,
+     "hi": 0,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 0,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -7,
+     "hi": 0,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18174,
+   "name": "Kartalkaya",
+   "slug": "kartalkaya",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -1,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 4,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -7,
+     "hi": 3,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 3,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -6,
+     "hi": 5,
+     "w": "Puslu"
+    }
+   ]
+  },
+  {
+   "ist": 18840,
+   "name": "Saklıkent",
+   "slug": "saklikent",
+   "cm": 33,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Antalya / KONYAALTI/SAKLIKENT KAYAK MERKEZİ",
+   "il": "Antalya",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 4,
+     "w": "Sisli"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 5,
+     "w": "Açık"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -2,
+     "hi": 4,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -2,
+     "hi": 4,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -3,
+     "hi": 4,
+     "w": "Sisli"
+    }
+   ]
+  },
+  {
+   "ist": 17844,
+   "name": "Hazarbaba",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 2,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -4,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -3,
+     "hi": 2,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": 2,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 17777,
+   "name": "Palandöken",
+   "slug": "palandoken",
+   "cm": 90,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Erzurum / PALANDÖKEN KAYAK MERKEZİ",
+   "il": "Erzurum",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -5,
+     "hi": -3,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": -3,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -10,
+     "hi": -7,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -12,
+     "hi": -6,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -11,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18196,
+   "name": "Sarıkamış",
+   "slug": "sarikamis",
+   "cm": 90,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Kars / SARIKAMIŞ KAYAK MERKEZİ",
+   "il": "Kars",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -6,
+     "hi": 5,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -8,
+     "hi": 4,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -8,
+     "hi": 5,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -9,
+     "hi": 5,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -15,
+     "hi": -3,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 18672,
+   "name": "Yıldız Dağı",
+   "slug": "yildizdagi",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -1,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": -2,
+     "w": "Hafif kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -11,
+     "hi": -3,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -12,
+     "hi": 0,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -10,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 92022,
+   "name": "Denizli",
+   "slug": "denizli",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -5,
+     "hi": 2,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 2,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -6,
+     "hi": 4,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -5,
+     "hi": 5,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -5,
+     "hi": 5,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 90723,
+   "name": "Salda",
+   "slug": "salda",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 1,
+     "w": "Hafif kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 2,
+     "w": "Sisli"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 6,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -1,
+     "hi": 6,
+     "w": "Sisli"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -1,
+     "hi": 5,
+     "w": "Sisli"
+    }
+   ]
+  },
+  {
+   "ist": 93006,
+   "name": "Hakkari",
+   "slug": "merga-butan",
+   "cm": 111,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "HAKKARİ KAYAK MERKEZİ",
+   "il": "Hakkari",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": 0,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -1,
+     "hi": 0,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -1,
+     "hi": 0,
+     "w": ""
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -1,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": -2,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 17982,
+   "name": "Yıldıztepe",
+   "slug": null,
+   "cm": 17,
+   "at": "2026-12-28T16:45:00.000Z",
+   "station": "Çankırı / ILGAZ/YILDIZTEPE KAYAK MERKEZİ",
+   "il": "Çankırı",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -1,
+     "hi": 5,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": 2,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 5,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -3,
+     "hi": 4,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -1,
+     "hi": 6,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20104,
+   "name": "Konaklı",
+   "slug": "konakli",
+   "cm": 14,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Erzurum / PALANDÖKEN/KONAKLI KAYAK MERKEZİ",
+   "il": "Erzurum",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -6,
+     "hi": -2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": -3,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -12,
+     "hi": -7,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -14,
+     "hi": -6,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -9,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20105,
+   "name": "Ergan",
+   "slug": "ergan",
+   "cm": 11,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "ERZİNCAN/ERGAN KAYAK MERKEZİ",
+   "il": "Erzincan",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": -3,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -8,
+     "hi": -5,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -10,
+     "hi": -4,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -7,
+     "hi": -2,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20106,
+   "name": "Yalnızçam",
+   "slug": null,
+   "cm": 23,
+   "at": "2026-12-28T15:09:00.000Z",
+   "station": "ARDAHAN/YALNIZÇAM KAYAK MERKEZİ",
+   "il": "Ardahan",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -6,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": -4,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -10,
+     "hi": -6,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -16,
+     "hi": -7,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -14,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20107,
+   "name": "Mersivan",
+   "slug": null,
+   "cm": 1,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "ARTVİN/MERSİVAN KAYAK MERKEZİ",
+   "il": "Artvin",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -6,
+     "hi": -2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -6,
+     "hi": -2,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -5,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20108,
+   "name": "Kandilli",
+   "slug": null,
+   "cm": 16,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "AZİZİYE",
+   "il": "Erzurum",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 7,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -13,
+     "hi": 2,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -16,
+     "hi": 2,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -13,
+     "hi": 1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20109,
+   "name": "Yedikuyular",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 3,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -10,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -7,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20110,
+   "name": "Yurduntepe",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -5,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -7,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -8,
+     "hi": 2,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -7,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20111,
+   "name": "Gevaş Abalı",
+   "slug": "abali",
+   "cm": 24,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Van / GEVAŞ/ABALI KAYAK MERKEZİ",
+   "il": "Van",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -5,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -7,
+     "hi": 0,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -8,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -5,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": 0,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20112,
+   "name": "Hesarek",
+   "slug": "hesarek",
+   "cm": 19,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "BİNGÖL/HESAREK KAYAK MERKEZİ",
+   "il": "Bingöl",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 4,
+     "w": ""
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 3,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 3,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -4,
+     "hi": 2,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -2,
+     "hi": 4,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 88610,
+   "name": "Gerede",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -6,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -7,
+     "hi": 3,
+     "w": "Puslu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -7,
+     "hi": 3,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 3,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -6,
+     "hi": 5,
+     "w": "Puslu"
+    }
+   ]
+  },
+  {
+   "ist": 20113,
+   "name": "Zigana",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2024-07-02",
+     "lo": 12,
+     "hi": 19,
+     "w": "Gök gürültülü sağanak"
+    },
+    {
+     "d": "2024-07-03",
+     "lo": 10,
+     "hi": 24,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2024-07-04",
+     "lo": 13,
+     "hi": 29,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2024-07-05",
+     "lo": 20,
+     "hi": 29,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2024-07-06",
+     "lo": 17,
+     "hi": 25,
+     "w": ""
+    }
+   ]
+  },
+  {
+   "ist": 20102,
+   "name": "Küpkıran",
+   "slug": null,
+   "cm": 5,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "AĞRI",
+   "il": "Ağrı",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -8,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": -1,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -5,
+     "hi": -1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -11,
+     "hi": 0,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -11,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20103,
+   "name": "Kop Dağı",
+   "slug": null,
+   "cm": 13,
+   "at": "2026-12-28T16:45:00.000Z",
+   "station": "BAYBURT/KOP KAYAK MERKEZİ",
+   "il": "Bayburt",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": -3,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -11,
+     "hi": -5,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -16,
+     "hi": -5,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -11,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20114,
+   "name": "Murat Dağı",
+   "slug": null,
+   "cm": 18,
+   "at": "2026-12-28T16:44:00.000Z",
+   "station": "Kütahya / GEDİZ/MURAT DAĞI KAYAK MERKEZİ",
+   "il": "Kütahya",
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 0,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -4,
+     "hi": 4,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -3,
+     "hi": 4,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -2,
+     "hi": 4,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20115,
+   "name": "Keltepe",
+   "slug": "keltepe",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 1,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -7,
+     "hi": 0,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -7,
+     "hi": 1,
+     "w": "Puslu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -6,
+     "hi": 3,
+     "w": "Puslu"
+    }
+   ]
+  },
+  {
+   "ist": 20116,
+   "name": "Ovacık",
+   "slug": "ovacik",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 1,
+     "w": ""
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -4,
+     "hi": 2,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -5,
+     "hi": 3,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -4,
+     "hi": 2,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -3,
+     "hi": 3,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20117,
+   "name": "Güzeldağ",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -4,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -6,
+     "hi": 1,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -5,
+     "hi": -1,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -8,
+     "hi": -2,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -7,
+     "hi": -4,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20118,
+   "name": "Bitlis",
+   "slug": "bitlis",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 2,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -5,
+     "hi": 1,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -7,
+     "hi": 0,
+     "w": "Kar yağışlı"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -6,
+     "hi": 1,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": -1,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20119,
+   "name": "Yolçatı",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 4,
+     "w": ""
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -2,
+     "hi": 4,
+     "w": ""
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 4,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -3,
+     "hi": 4,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -2,
+     "hi": 5,
+     "w": "Az bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 20121,
+   "name": "Ermenek",
+   "slug": null,
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -3,
+     "hi": 3,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 1,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -6,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": -4,
+     "hi": 5,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": -4,
+     "hi": 5,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  },
+  {
+   "ist": 17676,
+   "name": "Uludağ",
+   "slug": "uludag",
+   "cm": null,
+   "at": null,
+   "station": null,
+   "il": null,
+   "fc": [
+    {
+     "d": "2026-12-29",
+     "lo": -2,
+     "hi": 1,
+     "w": "Çok bulutlu"
+    },
+    {
+     "d": "2026-12-30",
+     "lo": -3,
+     "hi": 2,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2026-12-31",
+     "lo": -3,
+     "hi": 6,
+     "w": "Az bulutlu"
+    },
+    {
+     "d": "2027-01-01",
+     "lo": 0,
+     "hi": 7,
+     "w": "Parçalı bulutlu"
+    },
+    {
+     "d": "2027-01-02",
+     "lo": 2,
+     "hi": 8,
+     "w": "Parçalı bulutlu"
+    }
+   ]
+  }
+ ]
+}

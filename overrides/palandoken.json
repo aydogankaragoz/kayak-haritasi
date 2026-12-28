@@ -1,0 +1,144 @@
+{
+ "source": "Ejder 3200 resmî pist listesi (dogadayiz.net üzerinden) ve skiresort.com; OSM çizgileriyle uzunluk, yükseklik ve bölgeye göre eşleştirildi",
+ "lifts": {
+  "209573981": {
+   "n": "Gondol 1 + 2",
+   "c": "ok",
+   "o": {
+    "len": "1.950 + 1.127 m",
+    "yr": 1998,
+    "cap": 1500,
+    "kind": "4 kişilik gondol, ara istasyonlu"
+   }
+  },
+  "209573983": {
+   "n": "A lifti (İlk Adım)",
+   "c": "ok",
+   "o": {
+    "len": "1.471 m",
+    "yr": 2009,
+    "cap": 2000,
+    "kind": "4 kişilik ayrılabilir telesiyej"
+   }
+  },
+  "209573992": {
+   "n": "B lifti (Sultan Tahtı)",
+   "c": "ok",
+   "o": {
+    "len": "668 m",
+    "yr": 2009,
+    "cap": 1800,
+    "kind": "4 kişilik ayrılabilir telesiyej"
+   }
+  },
+  "209573978": {
+   "n": "C lifti (Kuzey)",
+   "c": "ok",
+   "o": {
+    "len": "1.118 m",
+    "yr": 2009,
+    "cap": 1800,
+    "kind": "4 kişilik ayrılabilir telesiyej"
+   }
+  },
+  "209573980": {
+   "n": "Vadi lifti",
+   "c": "ok",
+   "o": {
+    "len": "874 m",
+    "yr": 2019,
+    "cap": 2000,
+    "kind": "4 kişilik telesiyej"
+   }
+  },
+  "1353240334": {
+   "n": "Ejder lifti",
+   "c": "ok",
+   "o": {
+    "len": "577 m",
+    "yr": 2019,
+    "cap": 2000,
+    "kind": "4 kişilik telesiyej"
+   }
+  },
+  "294053417": {
+   "n": "Palandöken T-bar",
+   "c": "ok",
+   "o": {
+    "len": "644 m",
+    "cap": 800,
+    "kind": "Teleski (T-bar)"
+   }
+  },
+  "240354801": {
+   "n": "Palandöken 5",
+   "c": "est",
+   "o": {
+    "len": "889 m",
+    "yr": 2014,
+    "cap": 1000,
+    "kind": "4 kişilik telesiyej, otel lifti"
+   }
+  },
+  "294053418": {
+   "n": "Polat 3",
+   "c": "est",
+   "o": {
+    "len": "849 m",
+    "yr": 2001,
+    "cap": 850,
+    "kind": "2 kişilik telesiyej, otel lifti"
+   }
+  },
+  "294053416": {
+   "n": "Polat 1 (Acemi)",
+   "c": "est",
+   "o": {
+    "len": "320 m",
+    "yr": 2001,
+    "cap": 900,
+    "kind": "2 kişilik telesiyej, otel lifti"
+   }
+  },
+  "1353240336": {
+   "n": "Palandöken 4",
+   "c": "est",
+   "o": {
+    "len": "497 m",
+    "yr": 2013,
+    "cap": 900,
+    "kind": "3 kişilik telesiyej (OSM'de teleski olarak çizili)"
+   }
+  }
+ },
+ "pistes": {
+  "1353240335": {
+   "n": "Speed Slope",
+   "c": "ok"
+  },
+  "294053414": {
+   "n": "2 · Kapıkaya",
+   "c": "est",
+   "o": {
+    "len": "1.900 m",
+    "note": "FIS tescilli"
+   }
+  },
+  "294088771": {
+   "n": "1B · Kuzey",
+   "c": "est",
+   "o": {
+    "len": "2.000 m",
+    "note": "gece kayağı var, C lifti (Kuzey) hizmet verir"
+   }
+  },
+  "294053411": {
+   "n": "4B · Eğerli",
+   "c": "est",
+   "o": {
+    "len": "3.728 m",
+    "note": "en uzun mavi pist"
+   }
+  }
+ }
+}
