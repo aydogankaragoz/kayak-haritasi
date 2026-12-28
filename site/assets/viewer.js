@@ -46,6 +46,9 @@ clouds.id = 'clouds';
 clouds.innerHTML = '<i></i><i></i><i></i><i></i>';
 document.body.appendChild(clouds);
 const arrival = location.hash.replace('#', '');
+// ?og renders a clean 1200×630 share image (tools/build_og.sh): no panel or controls, a title card instead
+const OG = new URLSearchParams(location.search).has('og');
+if (OG) document.documentElement.classList.add('og');
 if (arrival === 'ustten') { clouds.style.opacity = 1; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// may refuse */ } }
 function setClouds(o) {
   o = Math.max(0, Math.min(1, o));
@@ -661,9 +664,7 @@ async function build(terrain, feats, treeGrid) {
   const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   function themeTurkey() {
     if (!TR.scene) return;
-    // the background is drawn as given, fog is mixed in linear light
-    const c = new THREE.Color(isDark() ? 0x16213a : 0xe6edf4);
-    TR.scene.background = c; TR.scene.fog.color.copy(c).convertSRGBToLinear();
+    // Turkey hangs in the same sky as the resort (the page's sky gradient shows through)
     TR.shadow.material.opacity = isDark() ? .75 : .42;
   }
   addEventListener('temachange', themeTurkey);
@@ -688,7 +689,7 @@ async function build(terrain, feats, treeGrid) {
     s3.fog = new THREE.Fog(0xe6edf4, 2600, 6200);
     const cam = new THREE.PerspectiveCamera(42, camera.aspect, 1, 12000);
     const ctl = new THREE.OrbitControls(cam, renderer.domElement);
-    Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 30, maxDistance: 2800 });
+    Object.assign(ctl, { enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .44, minDistance: 4, maxDistance: 2800 });
     mapLike(ctl);
 
     // Turkey's outline in texture pixels and in scene units
@@ -707,7 +708,7 @@ async function build(terrain, feats, treeGrid) {
         let i = 1; while (i < STOPS.length - 1 && STOPS[i][0] < h) i++;
         const [h0, c0] = STOPS[i - 1], [h1, c1] = STOPS[i], k = Math.max(0, Math.min(1, (h - h0) / (h1 - h0)));
         c = c0.map((v, j) => v + (c1[j] - v) * k);
-        const sn = Math.max(0, Math.min(1, (h - 2100) / 700));
+        const sn = Math.max(0, Math.min(1, (h - 1550) / 750)) * .92;   // winter: snow on the high plateau and mountains
         c = c.map(v => v + (250 - v) * sn);
       }
       iv.data.set([c[0], c[1], c[2], 255], o);
@@ -769,7 +770,11 @@ async function build(terrain, feats, treeGrid) {
       const el = document.createElement('div'); el.className = 'trc'; el.textContent = n; trLabels.appendChild(el);
       const [x, z] = trXZ(la, lo); TR.marks.push({ el, x, z, top: trH(la, lo) / 1000 * EXT + 2 });
     }
-    Object.assign(TR, { scene: s3, cam, ctl });
+    // everything but the lights goes in one group whose height scale follows the camera (see trSY)
+    const world = new THREE.Group();
+    for (const o of [...s3.children]) if (!o.isLight) world.add(o);
+    s3.add(world);
+    Object.assign(TR, { scene: s3, cam, ctl, world });
     themeTurkey();
     resize();
   }
@@ -781,8 +786,11 @@ async function build(terrain, feats, treeGrid) {
   }
   function stepTween(now_) {
     const w = TR.tw, k = Math.min(1, (now_ - w.s) / w.ms), e = ease(k);
-    TR.ctl.target.lerpVectors(w.t0, w.t1, w.fade === 'in' ? Math.min(1, e * 1.4) : e);
-    sph.set(w.r0 * Math.pow(w.r1 / w.r0, e), w.ph0 + (w.ph1 - w.ph0) * e, w.th0 + (w.th1 - w.th0) * e);
+    // the target moves in step with the radius: barely while close to the ground, mostly while high up
+    const r = w.r0 * Math.pow(w.r1 / w.r0, e), kt = Math.abs(w.r1 - w.r0) > 1 ? (r - w.r0) / (w.r1 - w.r0) : e;
+    TR.ctl.target.lerpVectors(w.t0, w.t1, w.fade === 'in' ? Math.min(1, kt * 1.2) : kt);
+    // big zooms arc through a near top-down view half-way, as Google Earth does
+    sph.set(r, Math.max(.12, w.ph0 + (w.ph1 - w.ph0) * e - (w.arc ? Math.sin(Math.PI * e) * .45 : 0)), w.th0 + (w.th1 - w.th0) * e);
     TR.cam.position.setFromSpherical(sph).add(TR.ctl.target); TR.cam.lookAt(TR.ctl.target);
     if (w.fade === 'out') setClouds(1 - k * 2.4); else if (w.fade === 'in') setClouds((k - .55) / .4);
     if (k >= 1) { TR.tw = null; TR.ctl.update(); w.done?.(); }
@@ -795,30 +803,78 @@ async function build(terrain, feats, treeGrid) {
     TR.ctl.maxDistance = Math.max(2800, r * 1.15); TR.scene.fog.near = r + 1200; TR.scene.fog.far = r + 4500;
     return [new THREE.Vector3(60, 0, narrow ? 30 : 60), r, narrow ? .6 : .78, 0];
   };
+  // The resort map itself, shrunk 1:1000, sits at its real place on the Turkey relief, so pulling
+  // back is one continuous zoom: same camera angle, same sky, and the country appears around it.
+  let trData = null, cloudIn = arrival === 'ustten';
+  const loadTurkey = () => trData || (trData = Promise.all([loadScript('../data/turkiye.js'), loadScript(`../data/merkezler.js?h=${Math.floor(Date.now() / 36e5)}`)])
+    .catch(e => { trData = null; throw e; }));
+  const tile = { group: null, o: new THREE.Vector3() };
+  function makeTile() {
+    if (tile.group) TR.world.remove(tile.group);
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(ground.geometry, ground.material), new THREE.Mesh(skirt.geometry, skirt.material), liftGroup.clone());
+    if (trees) {
+      const tm = new THREE.InstancedMesh(trees.mesh.geometry, trees.mesh.material, trees.mesh.count);
+      tm.instanceMatrix = trees.mesh.instanceMatrix; tm.instanceColor = trees.mesh.instanceColor; tm.frustumCulled = false; g.add(tm);
+    }
+    g.scale.setScalar(1 / 1000);
+    // rest the tile's base on the highest ground under its footprint
+    const [ox, oz] = trXZ(meta.lat, meta.lon);
+    let top = 0;
+    for (const fx of [-.5, 0, .5]) for (const fz of [-.5, 0, .5]) {
+      const la = meta.lat - fz * D / 111132, lo = meta.lon + fx * W / (111320 * Math.cos(meta.lat * Math.PI / 180));
+      top = Math.max(top, trH(la, lo) / 1000 * EXT);
+    }
+    tile.o.set(ox, top + SPAN * .04 / 1000 + .15, oz);
+    g.position.copy(tile.o);
+    TR.world.add(g); tile.group = g;
+    const meP = TR.pins.find(q => q.me);
+    if (meP) {
+      meP.head.visible = meP.stick.visible = false;          // the tile marks this resort
+      Object.assign(meP, { x: ox, z: oz, y: tile.o.y, top: tile.o.y + (Y(hAt(0, 0)) / 1000) + 2 });
+      TR.ring.position.set(ox, tile.o.y - SPAN * .04 / 1000, oz);
+    }
+  }
+  // Height exaggeration of the Turkey relief by camera distance (km): the resort's own up close,
+  // where the tile takes over seamlessly, rising to EXT for the whole-country view
+  const syOf = r => { const k = Math.max(0, Math.min(1, Math.log(r / 30) / Math.log(900 / 30))), e = st.ex + (EXT - st.ex) * k * k * (3 - 2 * k); return e / EXT; };
+  function trSY(sy) {
+    TR.world.scale.y = sy;
+    if (tile.group) tile.group.scale.set(1 / 1000, 1 / 1000 / sy, 1 / 1000);   // the tile stays true to the resort view
+  }
+  const toTR = (v, sy) => new THREE.Vector3(tile.o.x + v.x / 1000, tile.o.y * sy + v.y / 1000, tile.o.z + v.z / 1000);
   async function enterTurkey(fromAbove) {
     if (TR.mode !== 'resort' || TR.busy) return;
-    TR.busy = true; stopRide(); select(null); tween = null; setClouds(1);
-    try { await Promise.all([loadScript('../data/turkiye.js'), loadScript(`../data/merkezler.js?h=${Math.floor(Date.now() / 36e5)}`)]); }
+    TR.busy = true; stopRide(); select(null); tween = null;
+    try { await loadTurkey(); }
     catch (e) { TR.busy = false; views.below(); toast('Türkiye haritası yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'); return; }
     if (!TR.scene) buildTurkey();
-    const meP = TR.pins.find(p => p.me);
-    const [mx, mz] = meP ? [meP.x, meP.z] : trXZ(cfg.lat, cfg.lon), my = meP ? meP.y : 0;
-    const th = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
-    TR.ctl.target.set(mx, my, mz);
-    TR.cam.position.copy(TR.ctl.target).add(new THREE.Vector3().setFromSphericalCoords(fromAbove ? 2600 : 34, .95, th));
+    makeTile();
+    // hand the camera over exactly where it is, scaled 1:1000
+    const sy0 = syOf(camera.position.distanceTo(controls.target) / 1000); trSY(sy0);
+    TR.ctl.target.copy(toTR(controls.target, sy0));
+    TR.cam.position.copy(toTR(camera.position, sy0));
+    TR.cam.lookAt(TR.ctl.target);
+    TR.scene.fog.color.copy(scene.fog.color);
+    setClouds(0);
     TR.mode = 'tr'; controls.enabled = false; TR.ctl.enabled = true; document.body.classList.add('trmode');
     $('labels').style.display = 'none'; trLabels.style.display = ''; hud.hidden = false; $('v-tr').classList.add('on');
     snow.visible = false; tip.style.display = 'none';
     const [t1, r1, ph1, th1] = overview();
-    TR.tw = orbitTween(t1, r1, ph1, th1, fromAbove ? 1800 : 3000, null, 'out');
+    TR.tw = orbitTween(t1, r1, ph1, th1, fromAbove ? 2600 : 3400, null); TR.tw.arc = true;
     TR.busy = false;
   }
   function dive(pin) {
     if (TR.tw?.dive) return;
-    pin.head.visible = pin.stick.visible = false;  // don't fly through our own marker
-    setTimeout(() => { pin.head.visible = pin.stick.visible = true; }, 4000);
-    TR.tw = orbitTween(new THREE.Vector3(pin.x, pin.y, pin.z), 26, .95, null, 2200,
-      () => pin.me ? exitTurkey() : (location.href = pageUrl(pin.r.s) + '#ustten'), 'in');
+    if (pin.me) {
+      // fly to where the resort view will pick up: the default view's target, from far above
+      const [, t1] = view(1, innerWidth < 720 ? 1.35 : 1.05, innerWidth < 720 ? .62 : .5);
+      TR.tw = orbitTween(toTR(t1, syOf(FAR * .95 / 1000)), FAR * .95 / 1000, .9, null, 2600, exitTurkey); TR.tw.arc = true;
+    } else {
+      pin.head.visible = pin.stick.visible = false;  // don't fly through the marker
+      setTimeout(() => { pin.head.visible = pin.stick.visible = true; }, 4000);
+      TR.tw = orbitTween(new THREE.Vector3(pin.x, pin.y * syOf(26), pin.z), 26, .95, null, 2200, () => (location.href = pageUrl(pin.r.s) + '#ustten'), 'in');
+    }
     TR.tw.dive = true;
   }
   function exitTurkey() {
@@ -865,7 +921,7 @@ async function build(terrain, feats, treeGrid) {
   function placeTrLabels() {
     const w = host.clientWidth, h = host.clientHeight, taken = [];
     for (const L of [...TR.pins, ...TR.marks]) {
-      v3.set(L.x, L.top, L.z).project(TR.cam);
+      v3.set(L.x, L.top * TR.world.scale.y, L.z).project(TR.cam);
       const vis = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
       if (!vis) { L.el.style.display = 'none'; continue; }
       L.el.style.display = '';
@@ -880,14 +936,20 @@ async function build(terrain, feats, treeGrid) {
     else {
       TR.ctl.update(); keepOnMap();
       // zooming all the way in near a pin dives into it
-      if (TR.cam.position.distanceTo(TR.ctl.target) < 34) {
-        const t = TR.ctl.target, near = TR.pins.reduce((b, p) => Math.hypot(p.x - t.x, p.z - t.z) < Math.hypot(b.x - t.x, b.z - t.z) ? p : b, TR.pins[0]);
+      const dd = TR.cam.position.distanceTo(TR.ctl.target);
+      if (tile.group && dd < FAR * .9 / 1000 && Math.hypot(TR.ctl.target.x - tile.o.x, TR.ctl.target.z - tile.o.z) < SPAN / 1000) dive(TR.pins.find(q => q.me));
+      else if (dd < 34) {
+        const t = TR.ctl.target, near = TR.pins.filter(p => !p.me).reduce((b, p) => Math.hypot(p.x - t.x, p.z - t.z) < Math.hypot(b.x - t.x, b.z - t.z) ? p : b, TR.pins[0]);
         if (near && Math.hypot(near.x - t.x, near.z - t.z) < 60) dive(near);
       }
     }
-    if (TR.ring) { const k = (now_ / 1600) % 1; TR.ring.scale.setScalar(1 + k * 2.2); TR.ring.material.opacity = .9 * (1 - k); }
+    const dist = TR.cam.position.distanceTo(TR.ctl.target);
+    // pins are for the country view; close in they would tower over the tile
+    for (const p of TR.pins) if (!p.me) p.head.visible = p.stick.visible = dist > 260;
+    if (TR.ring) { const k = (now_ / 1600) % 1, b = Math.min(1, Math.max(SPAN / 1000 / 16, dist / 900)); TR.ring.scale.setScalar(b * (1 + k * 2.2)); TR.ring.material.opacity = .9 * (1 - k); }
     const az = Math.atan2(TR.cam.position.x - TR.ctl.target.x, TR.cam.position.z - TR.ctl.target.z);
     $('needle').style.transform = `rotate(${az}rad)`;
+    trSY(syOf(TR.cam.position.distanceTo(TR.ctl.target)));
     placeTrLabels();
     renderer.render(TR.scene, TR.cam);
   }
@@ -1116,7 +1178,9 @@ async function build(terrain, feats, treeGrid) {
       // pulling back: clouds thicken, then the Turkey view takes over
       if (!TR.busy) {
         const d = camera.position.distanceTo(controls.target);
-        setClouds(((d - FADE0) / (FAR - FADE0)) ** 1.4);
+        // arriving from the Turkey view (#ustten) we come down through clouds
+        if (cloudIn) { setClouds(((d - FADE0) / (FAR - FADE0)) ** 1.4); if (d < FADE0) cloudIn = false; }
+        if (d > FADE0) loadTurkey().catch(() => {});
         if (d >= FAR * .985 && !tween) enterTurkey();
       }
     }
@@ -1147,6 +1211,14 @@ async function build(terrain, feats, treeGrid) {
     requestAnimationFrame(frame);
   }
   $('load').style.display = 'none';
+  if (OG) {
+    const card = document.createElement('div'); card.id = 'ogcard';
+    const cm = document.querySelector('.snow .cm b')?.textContent;
+    card.innerHTML = arrival === 'turkiye'
+      ? `<b>Türkiye'nin kayak merkezleri</b><span>${(window.TR_RES || []).length || 24} merkez · 3D pist haritaları · güncel kar</span>`
+      : `<b>${esc(cfg.name)}</b><span>3D pist haritası${cm ? ` · ${esc(cm)} cm kar` : ''}</span>`;
+    document.body.appendChild(card);
+  }
   if (arrival === 'ustten') descend();
   else if (arrival === 'turkiye') enterTurkey(true);
   else if (arrival === 'konum') startLocate();
